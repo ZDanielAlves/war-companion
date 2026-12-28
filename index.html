@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>War Companion - Batalha de Dados e Trocas (v2026.12.28-build0016)</title>
+    <title>War Companion - Batalha de Dados e Trocas (v2026.12.28-build0031)</title>
     <style>
         /* =========================================================
            RESET & VARIÁVEIS DE TEMA (DARK SLATE)
@@ -76,20 +76,21 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
             padding: 2px 4px;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             min-width: 0;
+            flex: 1;
         }
 
         .brand-icon {
-            width: 36px;
-            height: 36px;
+            width: 32px;
+            height: 32px;
             border-radius: 10px;
             background: linear-gradient(135deg, #dc2626, #eab308);
             display: flex;
@@ -101,17 +102,16 @@
 
         .brand-text {
             min-width: 0;
+            flex: 1;
         }
 
         .brand h1 {
             margin: 0;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 800;
-            letter-spacing: 0.02em;
+            letter-spacing: 0.01em;
             line-height: 1.15;
             white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
 
         .brand p {
@@ -126,21 +126,27 @@
         .header-actions {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             flex-shrink: 0;
+            position: relative;
         }
 
         .save-pill {
-            font-size: 10px;
+            position: absolute;
+            top: -12px;
+            right: 0;
+            font-size: 9px;
             font-weight: 700;
-            padding: 4px 9px;
+            padding: 2px 7px;
             border-radius: 999px;
-            background: rgba(34, 197, 94, 0.16);
+            background: rgba(15, 23, 42, 0.92);
             color: #4ade80;
-            border: 1px solid rgba(34, 197, 94, 0.35);
+            border: 1px solid rgba(34, 197, 94, 0.4);
             opacity: 0;
             transition: opacity 0.25s ease;
             pointer-events: none;
+            white-space: nowrap;
+            z-index: 10;
         }
 
         .save-pill.show {
@@ -367,6 +373,17 @@
             line-height: 1;
         }
 
+        .die.neutral.locked-state {
+            opacity: 0.72;
+            border-style: dashed;
+            border-color: rgba(148, 163, 184, 0.65);
+        }
+
+        .die.neutral .die-lock-icon {
+            background: rgba(15, 23, 42, 0.72);
+            color: #cbd5e1;
+        }
+
         /* Ícone discreto de cadeado */
         .die-lock-icon {
             position: absolute;
@@ -416,33 +433,42 @@
         }
 
         .die.holding {
-            transform: scale(0.95);
+            transform: scale(0.94);
+            transition: transform 0.08s ease;
+            z-index: 8;
         }
 
-        .die-hold-ring {
+        .die-hold-svg {
             position: absolute;
-            inset: -4px;
-            border-radius: 19px;
+            inset: -6px;
+            width: calc(100% + 12px);
+            height: calc(100% + 12px);
             pointer-events: none;
             opacity: 0;
-            transition: opacity 0.12s ease;
-            background: conic-gradient(
-                var(--hold-color, #38bdf8) var(--hold-pct, 0%),
-                rgba(15, 23, 42, 0.22) var(--hold-pct, 0%)
-            );
-            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            padding: 3.5px;
             z-index: 6;
+            overflow: visible;
         }
 
-        .die.holding .die-hold-ring {
+        .die.holding .die-hold-svg {
             opacity: 1;
         }
 
-        .die.red .die-hold-ring { --hold-color: #fca5a5; }
-        .die.yellow .die-hold-ring { --hold-color: #fef08a; }
+        .die-hold-svg .ring-track {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.16);
+            stroke-width: 4.5;
+        }
+
+        .die-hold-svg .ring-progress {
+            fill: none;
+            stroke: var(--hold-color, #38bdf8);
+            stroke-width: 4.5;
+            stroke-linecap: round;
+            filter: drop-shadow(0 0 4px var(--hold-glow, rgba(56, 189, 248, 0.85)));
+        }
+
+        .die.red { --hold-color: #ff6b6b; --hold-glow: rgba(248, 113, 113, 0.9); }
+        .die.yellow { --hold-color: #fde047; --hold-glow: rgba(250, 204, 21, 0.9); }
 
         /* Indicador central de duelo */
         .duel-badge {
@@ -532,8 +558,14 @@
             box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
         }
 
-        .btn-primary:hover {
+        .btn-primary:hover:not(:disabled) {
             background: var(--indigo-hover);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+            box-shadow: none;
         }
 
         .btn-secondary {
@@ -881,56 +913,69 @@
 
         .trade-row {
             display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .trade-current-banner {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(51, 65, 85, 0.85);
+        }
+
+        .trade-count-wrap {
+            display: flex;
+            align-items: baseline;
+            gap: 7px;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.05em;
+        }
+
+        .trade-count-num {
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 900;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .trade-last-meta {
+            color: #e2e8f0;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: none;
+            letter-spacing: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .trade-action-row {
+            display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
             flex-wrap: wrap;
         }
 
-        .trade-info {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .trade-next {
             font-size: 12px;
-            flex-wrap: wrap;
-        }
-
-        .trade-count-wrap {
-            display: flex;
-            align-items: center;
-            gap: 5px;
             font-weight: 700;
-            color: var(--muted);
-            text-transform: uppercase;
-            font-size: 11px;
-            letter-spacing: 0.04em;
-        }
-
-        .trade-count-num {
-            color: #ffffff;
-            font-size: 15px;
-            font-weight: 900;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .trade-last-meta {
             color: #cbd5e1;
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: none;
-            letter-spacing: 0;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .divider-v {
-            width: 1px;
-            height: 16px;
-            background: #334155;
+            white-space: nowrap;
         }
 
         .trade-next strong {
             color: #facc15;
-            font-weight: 800;
+            font-weight: 900;
+            font-size: 13px;
         }
 
         .trade-controls {
@@ -1240,6 +1285,34 @@
         /* =========================================================
            ESTATÍSTICAS DO MODAL DE AUDITORIA
            ========================================================= */
+        .audit-scale-switch {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin: 8px 0 10px;
+        }
+
+        .audit-scale-btn {
+            appearance: none;
+            -webkit-appearance: none;
+            background: rgba(15, 23, 42, 0.72);
+            color: var(--muted);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 7px 6px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .audit-scale-btn.active {
+            background: rgba(79, 70, 229, 0.25);
+            color: #c7d2fe;
+            border-color: #818cf8;
+        }
+
         .audit-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -1449,6 +1522,54 @@
             font-size: 11px;
         }
 
+        .debug-box {
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 10px;
+            margin: 8px 0 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .debug-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #e2e8f0;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .debug-toggle input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #38bdf8;
+            cursor: pointer;
+        }
+
+        .debug-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .debug-count {
+            font-size: 10px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .debug-btns {
+            display: flex;
+            gap: 6px;
+        }
+
         @media (max-width: 360px) {
             .duel-headers { grid-template-columns: 1fr 48px 1fr; gap: 6px; }
             .duel-row { gap: 6px; padding: 6px 8px; }
@@ -1472,7 +1593,7 @@
                 </div>
                 <div class="brand-text">
                     <h1>War Companion</h1>
-                    <p>Batalha de Dados • Offline • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.28-build0016</button></p>
+                    <p>Batalha de Dados • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.28-build0031</button></p>
                 </div>
             </div>
             <div class="header-actions">
@@ -1499,7 +1620,7 @@
                     </svg>
                     Batalha de Dados
                 </h2>
-                <span class="section-hint">Toque para girar</span>
+                <span class="section-hint">Toque: girar • Segure: limpar</span>
             </div>
 
             <!-- Botão Rolar Tudo posicionado acima dos dados para evitar cliques acidentais -->
@@ -1566,23 +1687,25 @@
         <!-- CARD COMPACTO: REGISTRO DE TROCAS -->
         <section class="trade-bar" aria-label="Registro de Trocas">
             <div class="trade-row">
-                <div class="trade-info">
+                <div class="trade-current-banner">
                     <div class="trade-count-wrap">
                         <span>Troca</span>
                         <span id="trade-count" class="trade-count-num">#0</span>
-                        <span id="trade-last-meta" class="trade-last-meta"></span>
                     </div>
-                    <span class="divider-v"></span>
+                    <span id="trade-last-meta" class="trade-last-meta">Nenhuma troca ainda</span>
+                </div>
+
+                <div class="trade-action-row">
                     <div class="trade-next">
                         Próx.: <strong id="next-trade-val">4 exércitos</strong>
                     </div>
-                </div>
 
-                <div class="trade-controls">
-                    <button id="btn-trade-add" type="button" class="btn-sm btn-trade-add">Registrar</button>
-                    <button id="btn-trade-undo" type="button" class="btn-sm btn-trade-icon" title="Desfazer última troca" aria-label="Desfazer última troca">↩</button>
-                    <button id="btn-trade-reset" type="button" class="btn-sm btn-trade-danger" title="Zerar trocas" aria-label="Zerar trocas">✕</button>
-                    <button id="btn-trade-hist" type="button" class="btn-sm btn-trade-hist">Histórico</button>
+                    <div class="trade-controls">
+                        <button id="btn-trade-add" type="button" class="btn-sm btn-trade-add">Registrar</button>
+                        <button id="btn-trade-undo" type="button" class="btn-sm btn-trade-icon" title="Desfazer última troca" aria-label="Desfazer última troca">↩</button>
+                        <button id="btn-trade-reset" type="button" class="btn-sm btn-trade-danger" title="Zerar trocas" aria-label="Zerar trocas">✕</button>
+                        <button id="btn-trade-hist" type="button" class="btn-sm btn-trade-hist">Histórico</button>
+                    </div>
                 </div>
             </div>
 
@@ -1659,11 +1782,17 @@
         </div>
     </div>
 
-    <!-- Modal de auditoria estatística (1.000 batalhas 3×3) -->
+    <!-- Modal de auditoria estatística (até 10.000 batalhas 3×3) -->
     <div id="audit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="audit-title">
         <div class="modal-box">
             <h3 id="audit-title">Auditoria 3×3 (1.000 batalhas)</h3>
             <p style="margin-bottom:8px;">Simulação real usando <code>rollDieFair()</code> (crypto + rejection sampling), ordenação decrescente e empate para a defesa.</p>
+
+            <div class="audit-scale-switch" role="group" aria-label="Quantidade de batalhas da auditoria">
+                <button type="button" class="audit-scale-btn active" data-battles="1000">1.000</button>
+                <button type="button" class="audit-scale-btn" data-battles="5000">5.000</button>
+                <button type="button" class="audit-scale-btn" data-battles="10000">10.000</button>
+            </div>
 
             <div class="audit-grid">
                 <div class="audit-stat atk">
@@ -1678,9 +1807,9 @@
                 </div>
             </div>
 
-            <div class="audit-expected">Referência teórica do War 3×3: <strong>~58% Ataque • ~42% Defesa</strong></div>
+            <div class="audit-expected">Referência teórica do War 3×3: <strong>~63% Ataque • ~37% Defesa</strong> (empate na defesa)</div>
 
-            <div class="freq-title">Frequência das faces (6.000 dados)</div>
+            <div id="audit-freq-title" class="freq-title">Frequência das faces (6.000 dados)</div>
             <div id="audit-freq" class="freq-list"></div>
 
             <div class="modal-actions">
@@ -1694,47 +1823,120 @@
     <div id="changelog-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="changelog-title">
         <div class="modal-box">
             <h3 id="changelog-title">Notas de Versão</h3>
-            <p style="margin-bottom:6px;">Histórico de alterações do <strong>War Companion</strong> (builds 0007 a 0016).</p>
+            <p style="margin-bottom:6px;">Histórico de alterações do <strong>War Companion</strong> (builds 0007 a 0031).</p>
             <div class="changelog-list">
                 <div class="changelog-item">
-                    <strong>v2026.12.28-build0016</strong>
-                    Relançamento de dado travado agora exige <strong>apertar e segurar</strong> (~650ms) com anel de progresso de desbloqueio; bloqueia seleção acidental de texto em toda a interface (<code>user-select: none</code> e <code>-webkit-touch-callout: none</code>).
+                    <strong>v2026.12.28-build0031</strong>
+                    Corrige a referência teórica do modal de Auditoria 3×3 para <strong>~63% Ataque • ~37% Defesa</strong> (3 pares ordenados, empate para a defesa).
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0030</strong>
+                    Permite escolher 1.000, 5.000 ou <strong>10.000 batalhas</strong> no modal de Auditoria 3×3, atualizando título e contagem de dados.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0029</strong>
+                    Corrige o botão <strong>Ordenar</strong> para voltar habilitado após clicar em <strong>Desordenar</strong> (<code>state.unsortedView</code>).
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0028</strong>
+                    Organiza e corrige a numeração das Notas de Versão (removendo builds duplicadas/desalinhadas da série 0022–0027).
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0027</strong>
+                    Destaca a informação da troca atual na div de trocas e alinha a informação da próxima troca no nível dos botões.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0026</strong>
+                    Desabilita o botão <strong>Ordenar</strong> após <strong>Rolar Tudo</strong> (quando <code>state.sorted && !state.preSort</code>), já que não existe ordem anterior para desordenar.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0025</strong>
+                    Corrige o destaque de vencedor ao usar <strong>Rolar Tudo</strong> com a flag <code>state.unsortedView</code>, mantendo bordas verdes e opacidade consistentes.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0024</strong>
+                    Remove os destaques visuais (<code>win</code>/<code>loss</code>) dos dados durante a visualização <strong>Desordenar</strong>, mantendo o resultado oficial da batalha intacto.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0023</strong>
+                    Move o destaque visual de vitória/derrota junto com os dados ao alternar entre <strong>Ordenar</strong> e <strong>Desordenar</strong>.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0022</strong>
+                    Exibe cadeado nos dados vazios quando a batalha está travada, bloqueia rolagem neles e registra o <code>logAction</code> após a atualização de estado.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0021</strong>
+                    Corrige o <code>clearDie</code> para limpar também o resultado anterior da batalha e adiciona o log de ações opcional no modal com copiar e limpar.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0020</strong>
+                    Mantém o resultado oficial da batalha (duelos, destaques e baixas) ao exibir a ordem original no <strong>Desordenar</strong>.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0019</strong>
+                    Alterna <strong>Ordenar</strong> para <strong>Desordenar</strong> após ordenar e bloqueia edição de dados já lançados na batalha travada.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0018</strong>
+                    Segurar um dado já lançado passa a limpá-lo em vez de rolar novamente.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0017</strong>
+                    Melhora o anel de progresso ao segurar o dado, corrige sumiço da animação após nova rolagem, evita corte do título no celular e remove "Offline" do topo.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0016</strong>
-                    Na div de trocas, substitui "ex." por "exércitos" e adiciona "às" antes do horário. Na div de partida atual, amplia o campo de início para evitar corte dos minutos no celular. Corrige salvamento imediato do histórico de batalhas (<code>saveState()</code> em <code>recordBattleSnapshot</code>) e reforça a vibração com fallback de erro.
+                    Exige pressionar e segurar para girar dado já lançado e bloqueia seleção acidental de texto durante o jogo.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0015</strong>
+                    Melhora textos das trocas ("exércitos" e "às"), evita corte dos minutos no início da partida, salva histórico imediatamente e refina a vibração.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0014</strong>
-                    Histórico persistente das últimas batalhas de dados (<code>battleHistory</code>), gravado ao confirmar <strong>Rolar Tudo</strong> ou <strong>Resetar</strong>, com painel expansível e botão para limpar.
+                    Adiciona histórico das batalhas de dados (salvo ao confirmar <strong>Rolar Tudo</strong> ou <strong>Resetar</strong>), com abrir e limpar.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0013</strong>
-                    Adiciona este modal de notas de versão acessível ao tocar no número da build no cabeçalho.
+                    Adiciona o modal de Notas de Versão acessível pelo número da versão no topo.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0012</strong>
-                    Motor de vibração tátil via Vibration API (<code>#btn-vibrate</code>), padrões por ação sincronizados em <code>playSound</code> e persistência de <code>vibrateEnabled</code>.
+                    Adiciona botão de vibração no topo com padrões por ação e persistência local.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0011</strong>
-                    Motor de áudio offline via Web Audio API (<code>#btn-sound</code>) com persistência de <code>soundEnabled</code> no <code>localStorage</code>.
+                    Adiciona efeitos sonoros com Web Audio API, botão de mudo e persistência local.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0010</strong>
-                    Padronização de espaçamento e padding no <code>#btn-reset</code> (inclusive em estado de confirmação).
+                    Ajusta tamanho e alinhamento do botão de resetar dados, inclusive na confirmação.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0009</strong>
-                    Ajustes pontuais de layout e estilo visual.
+                    Pequenos ajustes visuais na interface.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0008</strong>
-                    Refinamento em <code>renderDiePipsOnly</code> com proteção para elemento ou valor nulo.
+                    Melhora a estabilidade da atualização visual dos dados.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0007</strong>
-                    Base inicial da série atual.
+                    Versão base da série atual.
+                </div>
+            </div>
+            <div class="debug-box">
+                <label class="debug-toggle" for="chk-debug-log">
+                    <input id="chk-debug-log" type="checkbox">
+                    <span>Gravar log de ações (diagnóstico)</span>
+                </label>
+                <div class="debug-actions">
+                    <span id="debug-log-count" class="debug-count">0 eventos</span>
+                    <div class="debug-btns">
+                        <button id="btn-debug-copy" type="button" class="btn-sm btn-trade-icon" disabled>Copiar log</button>
+                        <button id="btn-debug-clear" type="button" class="btn-sm btn-trade-danger" disabled>Limpar</button>
+                    </div>
                 </div>
             </div>
             <div class="modal-actions" style="grid-template-columns: 1fr;">
@@ -1750,6 +1952,7 @@
             const STORAGE_KEY = 'war_companion_v2';
             const HOLD_UNLOCK_MS = 650;
             const BATTLE_HISTORY_LIMIT = 20;
+            const DEBUG_LOG_LIMIT = 150;
 
             // Posições exatas (linha, coluna) no grid 3x3 para os pontinhos de 1 a 6
             const PIP_COORDS = {
@@ -1870,6 +2073,64 @@
                 return Math.floor(Math.random() * 6) + 1;
             }
 
+            function logAction(action, detail = '') {
+                if (!state.debugLogEnabled) return;
+                if (!Array.isArray(state.debugLog)) state.debugLog = [];
+                const d = new Date();
+                const ts = `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3, '0')}`;
+                const entry = {
+                    ts,
+                    action,
+                    detail,
+                    red: [...state.red],
+                    yellow: [...state.yellow],
+                    sorted: Boolean(state.sorted),
+                    hasPreSort: Boolean(state.preSort),
+                    hasResult: Boolean(state.battleResult)
+                };
+                state.debugLog.unshift(entry);
+                if (state.debugLog.length > DEBUG_LOG_LIMIT) {
+                    state.debugLog.length = DEBUG_LOG_LIMIT;
+                }
+                updateDebugUI();
+            }
+
+            function updateDebugUI() {
+                const chk = document.getElementById('chk-debug-log');
+                const cnt = document.getElementById('debug-log-count');
+                const btnCopy = document.getElementById('btn-debug-copy');
+                const btnClear = document.getElementById('btn-debug-clear');
+                if (chk) chk.checked = Boolean(state.debugLogEnabled);
+                const len = Array.isArray(state.debugLog) ? state.debugLog.length : 0;
+                if (cnt) cnt.textContent = `${len} evento${len === 1 ? '' : 's'}${state.debugLogEnabled ? ' (gravando)' : ''}`;
+                if (btnCopy) btnCopy.disabled = len === 0;
+                if (btnClear) btnClear.disabled = len === 0;
+            }
+
+            function copyDebugLog() {
+                const items = Array.isArray(state.debugLog) ? state.debugLog : [];
+                if (items.length === 0) return;
+                const lines = [
+                    `War Companion v2026.12.28-build0031 - Log de ações (${items.length} eventos, mais recente primeiro)`,
+                    `Estado atual: red=[${state.red.join(',')}] yellow=[${state.yellow.join(',')}] sorted=${state.sorted} hasPreSort=${Boolean(state.preSort)} hasResult=${Boolean(state.battleResult)}`,
+                    '---'
+                ];
+                items.forEach(e => {
+                    const extra = e.detail ? ` (${e.detail})` : '';
+                    lines.push(`[${e.ts}] ${e.action}${extra} | R=[${e.red.join(',')}] Y=[${e.yellow.join(',')}] sorted=${e.sorted} pre=${e.hasPreSort} res=${e.hasResult}`);
+                });
+                const text = lines.join('\n');
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    navigator.clipboard.writeText(text)
+                        .then(() => showToast('Log copiado! Cole aqui no chat'))
+                        .catch(() => {
+                            prompt('Copie o log abaixo:', text);
+                        });
+                } else {
+                    prompt('Copie o log abaixo:', text);
+                }
+            }
+
             function showToast(message) {
                 const el = document.getElementById('toast');
                 if (!el) return;
@@ -1899,8 +2160,13 @@
                     trades: [],
                     battleHistory: [],
                     sorted: false,
+                    unsortedView: false,
+                    preSort: null,
+                    battleResult: null,
                     soundEnabled: true,
 					vibrateEnabled: true,
+                    debugLogEnabled: false,
+                    debugLog: [],
                     match: defaultMatch()
                 };
             }
@@ -1936,6 +2202,7 @@
                         ? parsed.yellow : [null, null, null];
                     const trades = normalizeTrades(parsed.trades);
                     const sorted = Boolean(parsed.sorted);
+                    const unsortedView = Boolean(parsed.unsortedView);
 
                     const rawMatch = parsed.match && typeof parsed.match === 'object' ? parsed.match : {};
                     const validStatuses = ['idle', 'running', 'paused', 'ended'];
@@ -1950,7 +2217,32 @@
                     const soundEnabled = typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true;
                     const vibrateEnabled = typeof parsed.vibrateEnabled === 'boolean' ? parsed.vibrateEnabled : true;
                     const battleHistory = normalizeBattleHistory(parsed.battleHistory);
-					return { red, yellow, trades, battleHistory, sorted, soundEnabled, vibrateEnabled, match };
+                    const rawPreSort = parsed.preSort;
+                    const validPreSort = (
+                        rawPreSort &&
+                        Array.isArray(rawPreSort.red) && rawPreSort.red.length === 3 && rawPreSort.red.every(isValidDieValue) &&
+                        Array.isArray(rawPreSort.yellow) && rawPreSort.yellow.length === 3 && rawPreSort.yellow.every(isValidDieValue)
+                    ) ? { red: [...rawPreSort.red], yellow: [...rawPreSort.yellow] } : null;
+                    const rawRes = parsed.battleResult;
+                    const validBattleResult = (
+                        rawRes &&
+                        Array.isArray(rawRes.duels) && rawRes.duels.length === 3 &&
+                        Number.isInteger(rawRes.atkLoss) && rawRes.atkLoss >= 0 &&
+                        Number.isInteger(rawRes.defLoss) && rawRes.defLoss >= 0 &&
+                        Number.isInteger(rawRes.duelsCount) && rawRes.duelsCount >= 0
+                    ) ? {
+                        duels: rawRes.duels.map(d => d ? {
+                            r: d.r, y: d.y, atkWon: Boolean(d.atkWon), isTie: Boolean(d.isTie)
+                        } : null),
+                        atkLoss: rawRes.atkLoss,
+                        defLoss: rawRes.defLoss,
+                        duelsCount: rawRes.duelsCount
+                    } : null;
+					const debugLogEnabled = Boolean(parsed.debugLogEnabled);
+                    const debugLog = Array.isArray(parsed.debugLog)
+                        ? parsed.debugLog.filter(x => x && typeof x === 'object').slice(0, DEBUG_LOG_LIMIT)
+                        : [];
+                    return { red, yellow, trades, battleHistory, sorted, unsortedView, preSort: validPreSort, battleResult: validBattleResult, soundEnabled, vibrateEnabled, debugLogEnabled, debugLog, match };
                 } catch (err) {
                     return defaultState();
                 }
@@ -2309,7 +2601,8 @@
 
             function renderDiePipsOnly(el, color, value) {
                 if (!el || value === null) return;
-                el.innerHTML = '';
+                el.querySelectorAll('.pip, .die-lock-icon, .die-empty-mark').forEach(node => node.remove());
+                const holdSvg = el.querySelector('.die-hold-svg');
                 const coords = PIP_COORDS[value] || [];
                 for (let i = 0; i < coords.length; i++) {
                     const [row, col] = coords[i];
@@ -2317,13 +2610,15 @@
                     pip.className = 'pip';
                     pip.style.gridRow = String(row);
                     pip.style.gridColumn = String(col);
-                    el.appendChild(pip);
+                    if (holdSvg) el.insertBefore(pip, holdSvg);
+                    else el.appendChild(pip);
                 }
                 const lockIcon = document.createElement('span');
                 lockIcon.className = 'die-lock-icon';
                 lockIcon.setAttribute('aria-hidden', 'true');
                 lockIcon.innerHTML = `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
-                el.appendChild(lockIcon);
+                if (holdSvg) el.insertBefore(lockIcon, holdSvg);
+                else el.appendChild(lockIcon);
             }
 
             function animateDie(color, index) {
@@ -2368,12 +2663,13 @@
                 const el = document.querySelector(selector);
                 if (el) {
                     el.classList.remove('holding');
-                    el.style.setProperty('--hold-pct', '0%');
+                    const prog = el.querySelector('.ring-progress');
+                    if (prog) prog.style.strokeDashoffset = '100';
                 }
                 if (showFeedback) {
                     playSound('lock');
                     triggerLockShake(color, index);
-                    showToast('Segure para desbloquear e relançar');
+                    showToast('Segure para limpar este dado');
                 }
             }
 
@@ -2387,15 +2683,15 @@
                 clearAllConfirms();
                 const value = state[color][index];
 
-                if (value === null) {
-                    rollDie(color, index);
-                    return;
-                }
-
                 if (state.sorted) {
                     playSound('lock');
                     triggerLockShake(color, index);
-                    showToast('Batalha travada — resete para rolar novamente');
+                    showToast('Batalha travada — use Desordenar ou Resetar');
+                    return;
+                }
+
+                if (value === null) {
+                    rollDie(color, index);
                     return;
                 }
 
@@ -2406,7 +2702,8 @@
                 const el = document.querySelector(selector);
                 if (el) {
                     el.classList.add('holding');
-                    el.style.setProperty('--hold-pct', '0%');
+                    const prog = el.querySelector('.ring-progress');
+                    if (prog) prog.style.strokeDashoffset = '96';
                 }
                 vibratePattern(12);
 
@@ -2418,12 +2715,13 @@
                     const progress = Math.min(1, (now - startTs) / HOLD_UNLOCK_MS);
                     const currentEl = document.querySelector(selector);
                     if (currentEl) {
-                        currentEl.style.setProperty('--hold-pct', `${(progress * 100).toFixed(1)}%`);
+                        const prog = currentEl.querySelector('.ring-progress');
+                        if (prog) prog.style.strokeDashoffset = String((1 - progress) * 100);
                     }
                     if (progress >= 1) {
                         entry.completed = true;
                         cancelDieHold(color, index, false);
-                        rollDie(color, index);
+                        clearDie(color, index);
                         return;
                     }
                     entry.rafId = requestAnimationFrame(tick);
@@ -2443,11 +2741,18 @@
                 );
 
                 if (value === null) {
-                    btn.className = 'die neutral';
+                    btn.className = `die neutral${state.sorted ? ' locked-state' : ''}`;
                     const mark = document.createElement('span');
                     mark.className = 'die-empty-mark';
                     mark.textContent = '?';
                     btn.appendChild(mark);
+                    if (state.sorted) {
+                        const lockIcon = document.createElement('span');
+                        lockIcon.className = 'die-lock-icon';
+                        lockIcon.setAttribute('aria-hidden', 'true');
+                        lockIcon.innerHTML = `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+                        btn.appendChild(lockIcon);
+                    }
                 } else {
                     btn.className = `die ${color}${outcomeClass ? ' ' + outcomeClass : ''}`;
                     const coords = PIP_COORDS[value] || [];
@@ -2467,10 +2772,36 @@
                     btn.appendChild(lockIcon);
                 }
 
-                const holdRing = document.createElement('span');
-                holdRing.className = 'die-hold-ring';
-                holdRing.setAttribute('aria-hidden', 'true');
-                btn.appendChild(holdRing);
+                const ns = 'http://www.w3.org/2000/svg';
+                const holdSvg = document.createElementNS(ns, 'svg');
+                holdSvg.setAttribute('class', 'die-hold-svg');
+                holdSvg.setAttribute('viewBox', '0 0 100 100');
+                holdSvg.setAttribute('aria-hidden', 'true');
+
+                const track = document.createElementNS(ns, 'rect');
+                track.setAttribute('class', 'ring-track');
+                track.setAttribute('x', '3');
+                track.setAttribute('y', '3');
+                track.setAttribute('width', '94');
+                track.setAttribute('height', '94');
+                track.setAttribute('rx', '21');
+                track.setAttribute('ry', '21');
+
+                const prog = document.createElementNS(ns, 'rect');
+                prog.setAttribute('class', 'ring-progress');
+                prog.setAttribute('x', '3');
+                prog.setAttribute('y', '3');
+                prog.setAttribute('width', '94');
+                prog.setAttribute('height', '94');
+                prog.setAttribute('rx', '21');
+                prog.setAttribute('ry', '21');
+                prog.setAttribute('pathLength', '100');
+                prog.style.strokeDasharray = '100';
+                prog.style.strokeDashoffset = '100';
+
+                holdSvg.appendChild(track);
+                holdSvg.appendChild(prog);
+                btn.appendChild(holdSvg);
 
                 btn.addEventListener('pointerdown', (e) => {
                     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
@@ -2522,9 +2853,8 @@
 
                 rowsContainer.innerHTML = '';
 
-                let atkWins = 0;
-                let defWins = 0;
-                let duels = 0;
+                const lockedResult = state.battleResult;
+                const isUnsortedView = Boolean(state.unsortedView);
 
                 for (let i = 0; i < 3; i++) {
                     const r = state.red[i];
@@ -2535,20 +2865,24 @@
                     let badgeClass = 'duel-badge';
                     let badgeText = 'vs';
 
-                    if (state.sorted && r !== null && y !== null) {
-                        duels++;
-                        if (r > y) {
-                            atkWins++;
-                            redOutcome = 'win';
-                            yellowOutcome = 'loss';
+                    const d = lockedResult && lockedResult.duels ? lockedResult.duels[i] : null;
+                    if (d) {
+                        if (d.atkWon) {
                             badgeClass = 'duel-badge atk-win';
-                            badgeText = `${r}×${y}\nATK`;
+                            badgeText = `${d.r}×${d.y}\nATK`;
                         } else {
-                            defWins++;
-                            yellowOutcome = 'win';
-                            redOutcome = 'loss';
                             badgeClass = 'duel-badge def-win';
-                            badgeText = r === y ? `${r}×${y}\nEMP` : `${r}×${y}\nDEF`;
+                            badgeText = d.isTie ? `${d.r}×${d.y}\nEMP` : `${d.r}×${d.y}\nDEF`;
+                        }
+
+                        if (!isUnsortedView) {
+                            if (d.atkWon) {
+                                redOutcome = 'win';
+                                yellowOutcome = 'loss';
+                            } else {
+                                yellowOutcome = 'win';
+                                redOutcome = 'loss';
+                            }
                         }
                     }
 
@@ -2573,15 +2907,49 @@
                     rowsContainer.appendChild(row);
                 }
 
-                if (duels > 0) {
+                if (lockedResult && lockedResult.duelsCount > 0) {
                     banner.classList.add('show');
                     summary.innerHTML =
-                        buildLossCapsule('atk', 'ATK', defWins) +
+                        buildLossCapsule('atk', 'ATK', lockedResult.atkLoss) +
                         `<div class="capsules-sep" aria-hidden="true">×</div>` +
-                        buildLossCapsule('def', 'DEF', atkWins);
+                        buildLossCapsule('def', 'DEF', lockedResult.defLoss);
                 } else {
                     banner.classList.remove('show');
                     summary.innerHTML = '';
+                }
+
+                const btnSort = document.getElementById('btn-sort');
+                if (btnSort) {
+                    const anyActive = [...state.red, ...state.yellow].some(v => v !== null);
+                    if (state.sorted && state.preSort) {
+                        btnSort.disabled = false;
+                        btnSort.innerHTML = `
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 14 4 9l5-5"/>
+                                <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
+                            </svg>
+                            Desordenar
+                        `;
+                        btnSort.setAttribute('aria-label', 'Desordenar visualização da batalha');
+                    } else if (state.sorted && !state.preSort && !state.unsortedView) {
+                        btnSort.disabled = true;
+                        btnSort.innerHTML = `
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 6h13M3 12h9M3 18h6M19 6v12m0 0l-3-3m3 3l3-3"/>
+                            </svg>
+                            Ordenar
+                        `;
+                        btnSort.setAttribute('aria-label', 'Dados já ordenados pelo Rolar Tudo');
+                    } else {
+                        btnSort.disabled = !anyActive;
+                        btnSort.innerHTML = `
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 6h13M3 12h9M3 18h6M19 6v12m0 0l-3-3m3 3l3-3"/>
+                            </svg>
+                            Ordenar
+                        `;
+                        btnSort.setAttribute('aria-label', 'Ordenar dados');
+                    }
                 }
 
                 updateResetButtonState();
@@ -2590,10 +2958,33 @@
             function rollDie(color, index) {
                 playSound('die');
                 state[color][index] = rollDieFair();
+                const rolledVal = state[color][index];
                 state.sorted = false;
+                state.unsortedView = false;
+                state.preSort = null;
+                state.battleResult = null;
+                logAction('rollDie', `${color}[${index}]=${rolledVal}`);
                 saveState();
                 renderDice();
                 animateDie(color, index);
+            }
+
+            function clearDie(color, index) {
+                if (state[color][index] === null) return;
+                if (shakeTimers[color][index]) {
+                    clearTimeout(shakeTimers[color][index]);
+                    shakeTimers[color][index] = null;
+                }
+                state[color][index] = null;
+                state.sorted = false;
+                state.unsortedView = false;
+                state.preSort = null;
+                state.battleResult = null;
+                logAction('clearDie', `${color}[${index}]`);
+                playSound('undo');
+                saveState();
+                renderDice();
+                showToast('Dado limpo');
             }
 
             function sortDescNullsLast(arr) {
@@ -2610,10 +3001,32 @@
                 const anyActive = [...state.red, ...state.yellow].some(v => v !== null);
                 if (!anyActive) return;
 
-                state.red = sortDescNullsLast(state.red);
-                state.yellow = sortDescNullsLast(state.yellow);
+                if (state.sorted && state.preSort) {
+                    state.red = [...state.preSort.red];
+                    state.yellow = [...state.preSort.yellow];
+                    state.preSort = null;
+                    state.unsortedView = true;
+                    logAction('unsort');
+                    playSound('undo');
+                    saveState();
+                    renderDice();
+                    showToast('Ordem original exibida (resultado mantido)');
+                    return;
+                }
+
+                state.preSort = {
+                    red: [...state.red],
+                    yellow: [...state.yellow]
+                };
+                const sortedRed = sortDescNullsLast(state.red);
+                const sortedYellow = sortDescNullsLast(state.yellow);
+                state.red = sortedRed;
+                state.yellow = sortedYellow;
                 state.sorted = true;
+                state.unsortedView = false;
+                state.battleResult = computeBattleResult(sortedRed, sortedYellow);
                 playSound('sort');
+                logAction('sort');
                 saveState();
                 renderDice();
             }
@@ -2645,7 +3058,11 @@
                 state.red = sortDescNullsLast(newRed);
                 state.yellow = sortDescNullsLast(newYellow);
                 state.sorted = true;
+                state.unsortedView = false;
+                state.preSort = null;
+                state.battleResult = computeBattleResult(state.red, state.yellow);
                 saveState();
+                logAction('rollAll');
                 renderDice();
 
                 ['red', 'yellow'].forEach(color => {
@@ -2692,7 +3109,11 @@
                 state.red = [null, null, null];
                 state.yellow = [null, null, null];
                 state.sorted = false;
+                state.unsortedView = false;
+                state.preSort = null;
+                state.battleResult = null;
                 saveState();
+                logAction('resetDice');
                 renderDice();
             }
 
@@ -2711,6 +3132,31 @@
                         duels: Number.isInteger(item.duels) && item.duels >= 0 ? item.duels : 0,
                         sorted: Boolean(item.sorted)
                     }));
+            }
+
+            function computeBattleResult(redArr, yellowArr) {
+                const rSorted = sortDescNullsLast(redArr);
+                const ySorted = sortDescNullsLast(yellowArr);
+                let atkLoss = 0;
+                let defLoss = 0;
+                let duelsCount = 0;
+                const duels = [null, null, null];
+
+                for (let i = 0; i < 3; i++) {
+                    const r = rSorted[i];
+                    const y = ySorted[i];
+                    if (r !== null && y !== null) {
+                        duelsCount++;
+                        if (r > y) {
+                            defLoss++;
+                            duels[i] = { r, y, atkWon: true, isTie: false };
+                        } else {
+                            atkLoss++;
+                            duels[i] = { r, y, atkWon: false, isTie: r === y };
+                        }
+                    }
+                }
+                return { duels, atkLoss, defLoss, duelsCount };
             }
 
             function computeBattleLosses(redArr, yellowArr) {
@@ -2810,9 +3256,9 @@
                 const lastMetaEl = document.getElementById('trade-last-meta');
                 if (last) {
                     const timePart = last.time ? ` às ${last.time}` : '';
-                    lastMetaEl.textContent = `(${last.value} exércitos${timePart})`;
+                    lastMetaEl.textContent = `${last.value} exércitos${timePart}`;
                 } else {
-                    lastMetaEl.textContent = '';
+                    lastMetaEl.textContent = 'Nenhuma troca ainda';
                 }
 
                 document.getElementById('last-trade-text').textContent = last
@@ -2993,12 +3439,29 @@
                 renderMatch();
             }
 
-            function runAuditSimulation(battles = 1000) {
+            let auditBattles = 1000;
+
+            function formatIntPt(n) {
+                return Number(n).toLocaleString('pt-BR');
+            }
+
+            function syncAuditScaleButtons() {
+                document.querySelectorAll('.audit-scale-btn').forEach(btn => {
+                    const val = Number(btn.dataset.battles);
+                    btn.classList.toggle('active', val === auditBattles);
+                });
+            }
+
+            function runAuditSimulation(battles = auditBattles) {
+                const safeBattles = Math.min(10000, Math.max(100, Number(battles) || 1000));
+                auditBattles = safeBattles;
+                syncAuditScaleButtons();
+
                 let atkLosses = 0;
                 let defLosses = 0;
                 const freq = [0, 0, 0, 0, 0, 0, 0];
 
-                for (let b = 0; b < battles; b++) {
+                for (let b = 0; b < safeBattles; b++) {
                     const atk = [rollDieFair(), rollDieFair(), rollDieFair()].sort((a, c) => c - a);
                     const def = [rollDieFair(), rollDieFair(), rollDieFair()].sort((a, c) => c - a);
 
@@ -3013,11 +3476,13 @@
                 const totalLosses = atkLosses + defLosses;
                 const atkPct = ((atkLosses / totalLosses) * 100).toFixed(1);
                 const defPct = ((defLosses / totalLosses) * 100).toFixed(1);
-                const totalDice = battles * 6;
+                const totalDice = safeBattles * 6;
 
-                document.getElementById('audit-atk-count').textContent = String(atkLosses);
+                document.getElementById('audit-title').textContent = `Auditoria 3×3 (${formatIntPt(safeBattles)} batalhas)`;
+                document.getElementById('audit-freq-title').textContent = `Frequência das faces (${formatIntPt(totalDice)} dados)`;
+                document.getElementById('audit-atk-count').textContent = formatIntPt(atkLosses);
                 document.getElementById('audit-atk-pct').textContent = `${atkPct}% das baixas`;
-                document.getElementById('audit-def-count').textContent = String(defLosses);
+                document.getElementById('audit-def-count').textContent = formatIntPt(defLosses);
                 document.getElementById('audit-def-pct').textContent = `${defPct}% das baixas`;
 
                 const freqContainer = document.getElementById('audit-freq');
@@ -3026,7 +3491,7 @@
                     const pct = ((freq[face] / totalDice) * 100).toFixed(1);
                     const item = document.createElement('div');
                     item.className = 'freq-item';
-                    item.innerHTML = `<strong>Face ${face}</strong><span>${freq[face]} (${pct}%)</span>`;
+                    item.innerHTML = `<strong>Face ${face}</strong><span>${formatIntPt(freq[face])} (${pct}%)</span>`;
                     freqContainer.appendChild(item);
                 }
             }
@@ -3115,9 +3580,16 @@
 
             // Modal de auditoria
             const auditModal = document.getElementById('audit-modal');
+            document.querySelectorAll('.audit-scale-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const n = Number(btn.dataset.battles) || 1000;
+                    runAuditSimulation(n);
+                    playSound('audit');
+                });
+            });
             document.getElementById('btn-audit').addEventListener('click', () => {
                 clearAllConfirms();
-                runAuditSimulation(1000);
+                runAuditSimulation(auditBattles);
                 playSound('audit');
                 auditModal.classList.add('open');
             });
@@ -3125,7 +3597,7 @@
                 auditModal.classList.remove('open');
             });
             document.getElementById('audit-rerun').addEventListener('click', () => {
-                runAuditSimulation(1000);
+                runAuditSimulation(auditBattles);
                 playSound('audit');
             });
             auditModal.addEventListener('click', (e) => {
@@ -3141,6 +3613,33 @@
                     playSound('turn');
                     changelogModal.classList.add('open');
                 });
+                const chkDebug = document.getElementById('chk-debug-log');
+                if (chkDebug) {
+                    chkDebug.addEventListener('change', () => {
+                        state.debugLogEnabled = chkDebug.checked;
+                        if (state.debugLogEnabled) {
+                            logAction('debugEnabled');
+                            showToast('Log de ações ativado');
+                        } else {
+                            showToast('Log de ações desativado');
+                        }
+                        saveState();
+                        updateDebugUI();
+                    });
+                }
+                const btnDebugCopy = document.getElementById('btn-debug-copy');
+                if (btnDebugCopy) btnDebugCopy.addEventListener('click', copyDebugLog);
+                const btnDebugClear = document.getElementById('btn-debug-clear');
+                if (btnDebugClear) {
+                    btnDebugClear.addEventListener('click', () => {
+                        state.debugLog = [];
+                        saveState();
+                        updateDebugUI();
+                        showToast('Log de ações limpo');
+                    });
+                }
+                updateDebugUI();
+
                 document.getElementById('changelog-close').addEventListener('click', () => {
                     changelogModal.classList.remove('open');
                 });
