@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>War Companion - Batalha de Dados e Trocas (v2026.12.28-build0015)</title>
+    <title>War Companion - Batalha de Dados e Trocas (v2026.12.28-build0016)</title>
     <style>
         /* =========================================================
            RESET & VARIÁVEIS DE TEMA (DARK SLATE)
@@ -56,6 +56,9 @@
             flex-direction: column;
             align-items: center;
             padding: 14px 12px 28px;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
         }
 
         .app {
@@ -411,6 +414,35 @@
         .die.locked-shake {
             animation: dieLockShake 0.26s ease-in-out;
         }
+
+        .die.holding {
+            transform: scale(0.95);
+        }
+
+        .die-hold-ring {
+            position: absolute;
+            inset: -4px;
+            border-radius: 19px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.12s ease;
+            background: conic-gradient(
+                var(--hold-color, #38bdf8) var(--hold-pct, 0%),
+                rgba(15, 23, 42, 0.22) var(--hold-pct, 0%)
+            );
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            padding: 3.5px;
+            z-index: 6;
+        }
+
+        .die.holding .die-hold-ring {
+            opacity: 1;
+        }
+
+        .die.red .die-hold-ring { --hold-color: #fca5a5; }
+        .die.yellow .die-hold-ring { --hold-color: #fef08a; }
 
         /* Indicador central de duelo */
         .duel-badge {
@@ -1440,7 +1472,7 @@
                 </div>
                 <div class="brand-text">
                     <h1>War Companion</h1>
-                    <p>Batalha de Dados • Offline • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.28-build0015</button></p>
+                    <p>Batalha de Dados • Offline • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.28-build0016</button></p>
                 </div>
             </div>
             <div class="header-actions">
@@ -1662,10 +1694,14 @@
     <div id="changelog-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="changelog-title">
         <div class="modal-box">
             <h3 id="changelog-title">Notas de Versão</h3>
-            <p style="margin-bottom:6px;">Histórico de alterações do <strong>War Companion</strong> (builds 0007 a 0015).</p>
+            <p style="margin-bottom:6px;">Histórico de alterações do <strong>War Companion</strong> (builds 0007 a 0016).</p>
             <div class="changelog-list">
                 <div class="changelog-item">
-                    <strong>v2026.12.28-build0015</strong>
+                    <strong>v2026.12.28-build0016</strong>
+                    Relançamento de dado travado agora exige <strong>apertar e segurar</strong> (~650ms) com anel de progresso de desbloqueio; bloqueia seleção acidental de texto em toda a interface (<code>user-select: none</code> e <code>-webkit-touch-callout: none</code>).
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0016</strong>
                     Na div de trocas, substitui "ex." por "exércitos" e adiciona "às" antes do horário. Na div de partida atual, amplia o campo de início para evitar corte dos minutos no celular. Corrige salvamento imediato do histórico de batalhas (<code>saveState()</code> em <code>recordBattleSnapshot</code>) e reforça a vibração com fallback de erro.
                 </div>
                 <div class="changelog-item">
@@ -1712,7 +1748,7 @@
             'use strict';
 
             const STORAGE_KEY = 'war_companion_v2';
-            const DOUBLE_TAP_MS = 400;
+            const HOLD_UNLOCK_MS = 650;
             const BATTLE_HISTORY_LIMIT = 20;
 
             // Posições exatas (linha, coluna) no grid 3x3 para os pontinhos de 1 a 6
@@ -1726,7 +1762,10 @@
             };
 
             const shakeTimers = { red: [null, null, null], yellow: [null, null, null] };
-            const lastTapTime = { red: [0, 0, 0], yellow: [0, 0, 0] };
+            const holdState = {
+                red: [null, null, null],
+                yellow: [null, null, null]
+            };
 
             let toastTimer = null;
             let savePillTimer = null;
@@ -2319,7 +2358,32 @@
                 }, 700);
             }
 
-            function handleDieTap(color, index) {
+            function cancelDieHold(color, index, showFeedback = false) {
+                const h = holdState[color][index];
+                if (!h) return;
+                if (h.rafId) cancelAnimationFrame(h.rafId);
+                holdState[color][index] = null;
+
+                const selector = `.die[data-color="${color}"][data-index="${index}"]`;
+                const el = document.querySelector(selector);
+                if (el) {
+                    el.classList.remove('holding');
+                    el.style.setProperty('--hold-pct', '0%');
+                }
+                if (showFeedback) {
+                    playSound('lock');
+                    triggerLockShake(color, index);
+                    showToast('Segure para desbloquear e relançar');
+                }
+            }
+
+            function cancelAllDieHolds() {
+                ['red', 'yellow'].forEach(color => {
+                    for (let i = 0; i < 3; i++) cancelDieHold(color, i, false);
+                });
+            }
+
+            function startDieHold(color, index, pointerId) {
                 clearAllConfirms();
                 const value = state[color][index];
 
@@ -2335,17 +2399,37 @@
                     return;
                 }
 
-                const now = Date.now();
-                const delta = now - lastTapTime[color][index];
-                if (delta > 0 && delta <= DOUBLE_TAP_MS) {
-                    lastTapTime[color][index] = 0;
-                    rollDie(color, index);
-                } else {
-                    lastTapTime[color][index] = now;
-                    playSound('lock');
-                    triggerLockShake(color, index);
-                    showToast('Toque 2x para re-rolar');
+                cancelAllDieHolds();
+
+                const startTs = performance.now();
+                const selector = `.die[data-color="${color}"][data-index="${index}"]`;
+                const el = document.querySelector(selector);
+                if (el) {
+                    el.classList.add('holding');
+                    el.style.setProperty('--hold-pct', '0%');
                 }
+                vibratePattern(12);
+
+                const entry = { pointerId, rafId: null, completed: false };
+                holdState[color][index] = entry;
+
+                const tick = (now) => {
+                    if (holdState[color][index] !== entry) return;
+                    const progress = Math.min(1, (now - startTs) / HOLD_UNLOCK_MS);
+                    const currentEl = document.querySelector(selector);
+                    if (currentEl) {
+                        currentEl.style.setProperty('--hold-pct', `${(progress * 100).toFixed(1)}%`);
+                    }
+                    if (progress >= 1) {
+                        entry.completed = true;
+                        cancelDieHold(color, index, false);
+                        rollDie(color, index);
+                        return;
+                    }
+                    entry.rafId = requestAnimationFrame(tick);
+                };
+
+                entry.rafId = requestAnimationFrame(tick);
             }
 
             function buildDie(color, index, value, outcomeClass) {
@@ -2383,7 +2467,26 @@
                     btn.appendChild(lockIcon);
                 }
 
-                btn.addEventListener('click', () => handleDieTap(color, index));
+                const holdRing = document.createElement('span');
+                holdRing.className = 'die-hold-ring';
+                holdRing.setAttribute('aria-hidden', 'true');
+                btn.appendChild(holdRing);
+
+                btn.addEventListener('pointerdown', (e) => {
+                    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+                    e.preventDefault();
+                    try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+                    startDieHold(color, index, e.pointerId);
+                });
+
+                const finishHold = (e) => {
+                    const h = holdState[color][index];
+                    if (!h || h.pointerId !== e.pointerId) return;
+                    cancelDieHold(color, index, !h.completed && state[color][index] !== null && !state.sorted);
+                };
+                btn.addEventListener('pointerup', finishHold);
+                btn.addEventListener('pointercancel', finishHold);
+                btn.addEventListener('contextmenu', (e) => e.preventDefault());
                 return btn;
             }
 
@@ -2547,7 +2650,7 @@
 
                 ['red', 'yellow'].forEach(color => {
                     for (let i = 0; i < 3; i++) {
-                        lastTapTime[color][i] = 0;
+                        cancelDieHold(color, i, false);
                         animateDie(color, i);
                     }
                 });
@@ -2581,7 +2684,7 @@
                             clearTimeout(shakeTimers[color][i]);
                             shakeTimers[color][i] = null;
                         }
-                        lastTapTime[color][i] = 0;
+                        cancelDieHold(color, i, false);
                     }
                 });
 
