@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>War Companion - Batalha de Dados e Trocas (v2026.12.28-build0006)</title>
+    <style>
+        /* =========================================================
+           RESET & VARIÁVEIS DE TEMA (DARK SLATE)
+           ========================================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --card-soft: rgba(30, 41, 59, 0.78);
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --red-1: #ef4444;
+            --red-2: #991b1b;
+            --red-border: #fca5a5;
+            --yellow-1: #fde047;
+            --yellow-2: #ca8a04;
+            --yellow-border: #fef08a;
+            --neutral-1: #475569;
+            --neutral-2: #334155;
+            --neutral-border: #64748b;
+            --win: #22c55e;
+            --indigo: #4f46e5;
+            --indigo-hover: #6366f1;
+            --emerald: #059669;
+            --emerald-hover: #10b981;
+            --amber: #f59e0b;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(220, 38, 38, 0.14), transparent 45%),
+                radial-gradient(circle at 88% 0%, rgba(234, 179, 8, 0.14), transparent 45%);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 14px 12px 28px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* =========================================================
+           CABEÇALHO
+           ========================================================= */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 2px 4px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #dc2626, #eab308);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+            flex-shrink: 0;
+        }
+
+        .brand-text {
+            min-width: 0;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            line-height: 1.15;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand p {
+            margin: 2px 0 0;
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .save-pill {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(34, 197, 94, 0.16);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+        }
+
+        .save-pill.show {
+            opacity: 1;
+        }
+
+        .btn-fullscreen {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(30, 41, 59, 0.92);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+        }
+
+        .btn-fullscreen:hover {
+            background: #334155;
+            color: var(--text);
+        }
+
+        .btn-fullscreen:active {
+            transform: scale(0.94);
+        }
+
+        /* =========================================================
+           CARD PRINCIPAL: BATALHA DE DADOS
+           ========================================================= */
+        .battle-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+        }
+
+        .section-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section-hint {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* Cabeçalho das colunas Ataque vs Defesa */
+        .duel-headers {
+            display: grid;
+            grid-template-columns: 1fr 56px 1fr;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .col-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+        }
+
+        .col-label.atk { color: #f87171; }
+        .col-label.def { color: #facc15; }
+
+        .vs-small {
+            font-size: 10px;
+            font-weight: 800;
+            color: #64748b;
+            letter-spacing: 0.08em;
+        }
+
+        /* 3 linhas de duelo alinhadas */
+        .duel-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .duel-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.45);
+            border: 1px solid rgba(51, 65, 85, 0.7);
+            border-radius: 16px;
+            padding: 8px 10px;
+        }
+
+        .die-slot {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Dado quadrado responsivo com grid 3x3 exato */
+        .die {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 100%;
+            max-width: 78px;
+            aspect-ratio: 1 / 1;
+            margin: 0 auto;
+            border-radius: 16px;
+            padding: 13%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 4px;
+            align-items: center;
+            justify-items: center;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .die:active {
+            transform: scale(0.93);
+        }
+
+        .die:focus-visible {
+            outline: 2px solid #818cf8;
+            outline-offset: 2px;
+        }
+
+        .die.neutral {
+            background: linear-gradient(145deg, var(--neutral-1), var(--neutral-2));
+            border: 2px solid var(--neutral-border);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+        }
+
+        .die.red {
+            background: linear-gradient(145deg, var(--red-1), var(--red-2));
+            border: 2px solid var(--red-border);
+            box-shadow: 0 6px 14px rgba(220, 38, 38, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+        }
+
+        .die.yellow {
+            background: linear-gradient(145deg, var(--yellow-1), var(--yellow-2));
+            border: 2px solid var(--yellow-border);
+            box-shadow: 0 6px 14px rgba(234, 179, 8, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+        }
+
+        .die.win {
+            box-shadow: 0 0 0 3px var(--win), 0 8px 18px rgba(34, 197, 94, 0.45);
+        }
+
+        .die.loss {
+            opacity: 0.48;
+            filter: grayscale(0.25);
+        }
+
+        .pip {
+            width: 100%;
+            height: 100%;
+            max-width: 13px;
+            max-height: 13px;
+            border-radius: 999px;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+        }
+
+        .die.red .pip { background: #ffffff; }
+        .die.yellow .pip { background: #0f172a; }
+
+        .die-empty-mark {
+            grid-column: 1 / -1;
+            grid-row: 1 / -1;
+            font-size: 24px;
+            font-weight: 800;
+            color: rgba(203, 213, 225, 0.45);
+            line-height: 1;
+        }
+
+        /* Ícone discreto de cadeado */
+        .die-lock-icon {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.58);
+            color: rgba(255, 255, 255, 0.92);
+            pointer-events: none;
+        }
+
+        .die.yellow .die-lock-icon {
+            background: rgba(15, 23, 42, 0.24);
+            color: rgba(15, 23, 42, 0.9);
+        }
+
+        /* Animação rápida de giro (280ms) */
+        @keyframes dieSpin {
+            0%   { transform: rotate(0deg) scale(1); }
+            30%  { transform: rotate(-16deg) scale(0.88); }
+            65%  { transform: rotate(16deg) scale(1.06); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+
+        .die.rolling {
+            animation: dieSpin 0.28s ease-out;
+        }
+
+        /* Animação sutil de recusa ao toque acidental */
+        @keyframes dieLockShake {
+            0%, 100% { transform: translateX(0); }
+            25%      { transform: translateX(-4px); }
+            50%      { transform: translateX(4px); }
+            75%      { transform: translateX(-2px); }
+        }
+
+        .die.locked-shake {
+            animation: dieLockShake 0.26s ease-in-out;
+        }
+
+        /* Indicador central de duelo */
+        .duel-badge {
+            min-width: 54px;
+            min-height: 36px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border-radius: 10px;
+            padding: 4px 6px;
+            font-size: 10px;
+            font-weight: 800;
+            color: #64748b;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(51, 65, 85, 0.65);
+            line-height: 1.2;
+            white-space: pre-line;
+        }
+
+        .duel-badge.atk-win {
+            color: #fca5a5;
+            background: rgba(220, 38, 38, 0.2);
+            border-color: rgba(239, 68, 68, 0.45);
+        }
+
+        .duel-badge.def-win {
+            color: #fde047;
+            background: rgba(202, 138, 4, 0.22);
+            border-color: rgba(234, 179, 8, 0.5);
+        }
+
+        /* Botões principais dos dados */
+        .dice-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            appearance: none;
+            -webkit-appearance: none;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 12px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            touch-action: manipulation;
+            transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease, filter 0.15s ease;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .btn-roll-all {
+            width: 100%;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 48%, #ca8a04 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35);
+            border: 1px solid rgba(254, 240, 138, 0.28);
+        }
+
+        .btn-roll-all:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-primary {
+            background: var(--indigo);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+        }
+
+        .btn-primary:hover {
+            background: var(--indigo-hover);
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+            border: 1px solid #475569;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #475569;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        @keyframes confirmPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+            50%      { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+        }
+
+        .btn-confirm-reset {
+            background: rgba(217, 119, 6, 0.25);
+            color: #fde68a;
+            border: 1px solid var(--amber);
+            animation: confirmPulse 1.1s ease-in-out infinite;
+        }
+
+        .btn-confirm-reset:hover {
+            background: rgba(217, 119, 6, 0.35);
+        }
+
+        /* Banner de resultado (ABAIXO dos botões, espaço reservado fixo) */
+        .result-banner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 54px;
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #334155;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 800;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        .result-banner.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .result-banner .atk-txt { color: #f87171; }
+        .result-banner .def-txt { color: #facc15; }
+        .result-banner .sep { color: #475569; margin: 0 8px; }
+
+        .result-sub {
+            margin-top: 3px;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* =========================================================
+           CARD COMPACTO: REGISTRO DE TROCAS
+           ========================================================= */
+        .trade-bar {
+            background: var(--card-soft);
+            border: 1px solid rgba(51, 65, 85, 0.85);
+            border-radius: 16px;
+            padding: 12px;
+        }
+
+        .trade-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .trade-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            flex-wrap: wrap;
+        }
+
+        .trade-count-wrap {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.04em;
+        }
+
+        .trade-count-num {
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .trade-last-meta {
+            color: #cbd5e1;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: none;
+            letter-spacing: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .divider-v {
+            width: 1px;
+            height: 16px;
+            background: #334155;
+        }
+
+        .trade-next strong {
+            color: #facc15;
+            font-weight: 800;
+        }
+
+        .trade-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+        }
+
+        .btn-sm {
+            appearance: none;
+            -webkit-appearance: none;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            touch-action: manipulation;
+            transition: opacity 0.15s ease, transform 0.1s ease;
+        }
+
+        .btn-sm:active:not(:disabled) { transform: scale(0.95); }
+        .btn-sm:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        .btn-trade-add {
+            background: var(--emerald);
+            color: #ffffff;
+        }
+        .btn-trade-add:hover { background: var(--emerald-hover); }
+
+        .btn-trade-icon {
+            background: #334155;
+            color: #cbd5e1;
+            padding: 8px 9px;
+        }
+
+        .btn-trade-danger {
+            background: rgba(127, 29, 29, 0.6);
+            color: #fca5a5;
+            border: 1px solid rgba(185, 28, 28, 0.45);
+            padding: 8px 9px;
+        }
+
+        .btn-trade-hist {
+            background: rgba(51, 65, 85, 0.65);
+            color: #94a3b8;
+            font-size: 10px;
+            padding: 8px 9px;
+        }
+
+        .trade-history-panel {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(51, 65, 85, 0.7);
+        }
+
+        .trade-history-panel.open {
+            display: block;
+        }
+
+        .hist-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 10px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .hist-chips {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+
+        .hist-chip {
+            flex-shrink: 0;
+            padding: 5px 9px;
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #334155;
+            font-size: 11px;
+            font-weight: 700;
+            color: #e2e8f0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hist-chip span {
+            color: #facc15;
+            margin-right: 4px;
+        }
+
+        .hist-chip .chip-time {
+            color: var(--muted);
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        .hist-empty {
+            font-size: 11px;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        /* =========================================================
+           CARD: INFORMAÇÕES DA PARTIDA ATUAL
+           ========================================================= */
+        .match-card {
+            background: var(--card-soft);
+            border: 1px solid rgba(51, 65, 85, 0.85);
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .match-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .match-title {
+            margin: 0;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+        }
+
+        .match-status-badge {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(51, 65, 85, 0.7);
+            color: #cbd5e1;
+            border: 1px solid rgba(100, 116, 139, 0.45);
+        }
+
+        .match-status-badge.running {
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        .match-status-badge.paused {
+            background: rgba(245, 158, 11, 0.16);
+            color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        .match-status-badge.ended {
+            background: rgba(239, 68, 68, 0.16);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .match-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 8px;
+        }
+
+        .match-stat-box {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(51, 65, 85, 0.75);
+            border-radius: 10px;
+            padding: 7px 9px;
+            min-width: 0;
+        }
+
+        .match-stat-box .lbl {
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+        }
+
+        .match-stat-box .val {
+            margin-top: 2px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #f8fafc;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .match-stat-box.turns-box {
+            min-width: 68px;
+            text-align: center;
+        }
+
+        .match-stat-box.turns-box .val {
+            color: #38bdf8;
+        }
+
+        .match-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .btn-match-start {
+            background: var(--emerald);
+            color: #ffffff;
+        }
+        .btn-match-start:hover:not(:disabled) { background: var(--emerald-hover); }
+
+        .btn-match-pause {
+            background: rgba(217, 119, 6, 0.24);
+            color: #fde68a;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+        }
+        .btn-match-pause:hover:not(:disabled) { background: rgba(217, 119, 6, 0.36); }
+
+        .btn-match-end {
+            background: rgba(127, 29, 29, 0.65);
+            color: #fca5a5;
+            border: 1px solid rgba(185, 28, 28, 0.45);
+        }
+        .btn-match-end:hover:not(:disabled) { background: rgba(153, 27, 27, 0.8); }
+
+        .turn-controls {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 6px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(51, 65, 85, 0.65);
+        }
+
+        .btn-turn-new {
+            background: var(--indigo);
+            color: #ffffff;
+        }
+        .btn-turn-new:hover:not(:disabled) { background: var(--indigo-hover); }
+
+        .btn-turn-undo {
+            background: #334155;
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        /* =========================================================
+           RODAPÉ & BOTÃO DISCRETO DE AUDITORIA
+           ========================================================= */
+        .footer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 11px;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .footer-note strong {
+            color: #eab308;
+        }
+
+        .btn-audit {
+            appearance: none;
+            -webkit-appearance: none;
+            background: rgba(30, 41, 59, 0.75);
+            color: var(--muted);
+            border: 1px solid rgba(51, 65, 85, 0.85);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            touch-action: manipulation;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-audit:hover {
+            background: #334155;
+            color: var(--text);
+            border-color: #64748b;
+        }
+
+        /* =========================================================
+           ESTATÍSTICAS DO MODAL DE AUDITORIA
+           ========================================================= */
+        .audit-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .audit-stat {
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        .audit-stat .lbl {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--muted);
+            letter-spacing: 0.04em;
+        }
+
+        .audit-stat .val {
+            margin-top: 4px;
+            font-size: 18px;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .audit-stat .pct {
+            margin-top: 2px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .audit-stat.atk .val,
+        .audit-stat.atk .pct { color: #f87171; }
+
+        .audit-stat.def .val,
+        .audit-stat.def .pct { color: #facc15; }
+
+        .audit-expected {
+            font-size: 10px;
+            color: var(--muted);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .freq-title {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .freq-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .freq-item {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(51, 65, 85, 0.75);
+            border-radius: 8px;
+            padding: 6px;
+            text-align: center;
+            font-size: 11px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .freq-item strong {
+            color: #f8fafc;
+            display: block;
+            font-size: 12px;
+        }
+
+        .freq-item span {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        /* =========================================================
+           TOAST FIXO INFERIOR (NUNCA MOVE O LAYOUT)
+           ========================================================= */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 18px;
+            transform: translateX(-50%) translateY(10px);
+            background: rgba(15, 23, 42, 0.94);
+            color: #fde68a;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+            pointer-events: none;
+            opacity: 0;
+            z-index: 60;
+            white-space: nowrap;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* =========================================================
+           MODAIS (SEM alert/confirm NATIVO)
+           ========================================================= */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            background: rgba(2, 6, 23, 0.78);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 340px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        .modal-box h3 {
+            margin: 0 0 6px;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .modal-box p {
+            margin: 0 0 14px;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        @media (max-width: 360px) {
+            .duel-headers { grid-template-columns: 1fr 48px 1fr; gap: 6px; }
+            .duel-row { gap: 6px; padding: 6px 8px; }
+            .duel-badge { min-width: 46px; font-size: 9px; }
+            .col-label { font-size: 10px; }
+            .match-stats { grid-template-columns: 1fr 1fr; }
+            .match-stat-box.turns-box { grid-column: 1 / -1; }
+        }
+    </style>
+</head>
+<body>
+    <main class="app">
+        <!-- Cabeçalho -->
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2l7 4v6c0 5-3.5 9.5-7 10-3.5-.5-7-5-7-10V6l7-4z"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>War Companion</h1>
+                    <p>Batalha de Dados • Offline • v2026.12.28-build0006</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <span id="save-pill" class="save-pill">Salvo ✓</span>
+                <button id="btn-fullscreen" type="button" class="btn-fullscreen" title="Tela cheia" aria-label="Tela cheia">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- CARD PRINCIPAL: BATALHA DE DADOS -->
+        <section class="battle-card" aria-label="Batalha de Dados">
+            <div class="section-top">
+                <h2 class="section-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2">
+                        <rect x="3" y="3" width="18" height="18" rx="4"/>
+                        <circle cx="8.5" cy="8.5" r="1.2" fill="#f87171"/>
+                        <circle cx="15.5" cy="15.5" r="1.2" fill="#f87171"/>
+                        <circle cx="12" cy="12" r="1.2" fill="#f87171"/>
+                    </svg>
+                    Batalha de Dados
+                </h2>
+                <span class="section-hint">Toque para girar</span>
+            </div>
+
+            <!-- Botão Rolar Tudo posicionado acima dos dados para evitar cliques acidentais -->
+            <button id="btn-roll-all" type="button" class="btn btn-roll-all">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="4"/>
+                    <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/>
+                    <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/>
+                    <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
+                </svg>
+                Rolar Tudo
+            </button>
+
+            <div class="duel-headers">
+                <span class="col-label atk">Ataque (Vermelho)</span>
+                <span class="vs-small">VS</span>
+                <span class="col-label def">Defesa (Amarelo)</span>
+            </div>
+
+            <!-- 3 linhas de duelo lado a lado -->
+            <div id="duel-rows" class="duel-rows"></div>
+
+            <!-- Controles -->
+            <div class="dice-actions">
+                <button id="btn-sort" type="button" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h13M3 12h9M3 18h6M19 6v12m0 0l-3-3m3 3l3-3"/>
+                    </svg>
+                    Ordenar
+                </button>
+                <button id="btn-reset" type="button" class="btn btn-secondary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/>
+                    </svg>
+                    Resetar
+                </button>
+            </div>
+
+            <!-- Banner de resultado com espaço fixo reservado -->
+            <div id="result-banner" class="result-banner" aria-live="polite">
+                <div id="result-summary"></div>
+                <div class="result-sub">Maior × Maior • Empate favorece a Defesa</div>
+            </div>
+        </section>
+
+        <!-- CARD COMPACTO: REGISTRO DE TROCAS -->
+        <section class="trade-bar" aria-label="Registro de Trocas">
+            <div class="trade-row">
+                <div class="trade-info">
+                    <div class="trade-count-wrap">
+                        <span>Troca</span>
+                        <span id="trade-count" class="trade-count-num">#0</span>
+                        <span id="trade-last-meta" class="trade-last-meta"></span>
+                    </div>
+                    <span class="divider-v"></span>
+                    <div class="trade-next">
+                        Próx.: <strong id="next-trade-val">4 ex.</strong>
+                    </div>
+                </div>
+
+                <div class="trade-controls">
+                    <button id="btn-trade-add" type="button" class="btn-sm btn-trade-add">Registrar</button>
+                    <button id="btn-trade-undo" type="button" class="btn-sm btn-trade-icon" title="Desfazer última troca" aria-label="Desfazer última troca">↩</button>
+                    <button id="btn-trade-reset" type="button" class="btn-sm btn-trade-danger" title="Zerar trocas" aria-label="Zerar trocas">✕</button>
+                    <button id="btn-trade-hist" type="button" class="btn-sm btn-trade-hist">Histórico</button>
+                </div>
+            </div>
+
+            <div id="trade-history-panel" class="trade-history-panel">
+                <div class="hist-meta">
+                    <span id="last-trade-text">Nenhuma troca registrada</span>
+                    <span>4, 6, 8, 10, 12, 15, +5...</span>
+                </div>
+                <div id="hist-chips" class="hist-chips"></div>
+            </div>
+        </section>
+
+        <!-- CARD: INFORMAÇÕES DA PARTIDA ATUAL -->
+        <section class="match-card" aria-label="Informações da Partida Atual">
+            <div class="match-head">
+                <h2 class="match-title">Partida Atual</h2>
+                <span id="match-status-badge" class="match-status-badge">Não iniciada</span>
+            </div>
+
+            <div class="match-stats">
+                <div class="match-stat-box">
+                    <div class="lbl">Início</div>
+                    <div id="match-start-val" class="val">--/--/---- --:--</div>
+                </div>
+                <div class="match-stat-box">
+                    <div class="lbl">Duração</div>
+                    <div id="match-duration-val" class="val">00:00:00</div>
+                </div>
+                <div class="match-stat-box turns-box">
+                    <div class="lbl">Turnos</div>
+                    <div id="match-turns-val" class="val">0</div>
+                </div>
+            </div>
+
+            <div class="match-controls">
+                <button id="btn-match-start" type="button" class="btn-sm btn-match-start">Iniciar</button>
+                <button id="btn-match-pause" type="button" class="btn-sm btn-match-pause" disabled>Pausar</button>
+                <button id="btn-match-end" type="button" class="btn-sm btn-match-end" disabled>Encerrar</button>
+            </div>
+
+            <div class="turn-controls">
+                <button id="btn-turn-new" type="button" class="btn-sm btn-turn-new">+ Novo Turno</button>
+                <button id="btn-turn-undo" type="button" class="btn-sm btn-turn-undo" title="Desfazer último turno" aria-label="Desfazer último turno" disabled>↩ Desfazer</button>
+            </div>
+        </section>
+
+        <!-- Rodapé com botão de auditoria -->
+        <footer class="footer">
+            <p class="footer-note">
+                Empate sempre favorece a <strong>Defesa</strong>. Salvo localmente no aparelho.
+            </p>
+            <button id="btn-audit" type="button" class="btn-audit">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 11l3 3L22 4"/>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+                Auditar 1.000×
+            </button>
+        </footer>
+    </main>
+
+    <!-- Toast fixo inferior -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Modal de confirmação para zerar trocas -->
+    <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-box">
+            <h3 id="modal-title">Zerar trocas da partida?</h3>
+            <p>O contador voltará para #0 (próxima troca valendo 4 exércitos) e o histórico será limpo.</p>
+            <div class="modal-actions">
+                <button id="modal-cancel" type="button" class="btn btn-secondary" style="padding:10px;font-size:13px;">Cancelar</button>
+                <button id="modal-confirm" type="button" class="btn" style="padding:10px;font-size:13px;background:#dc2626;color:#fff;">Sim, zerar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de auditoria estatística (1.000 batalhas 3×3) -->
+    <div id="audit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="audit-title">
+        <div class="modal-box">
+            <h3 id="audit-title">Auditoria 3×3 (1.000 batalhas)</h3>
+            <p style="margin-bottom:8px;">Simulação real usando <code>rollDieFair()</code> (crypto + rejection sampling), ordenação decrescente e empate para a defesa.</p>
+
+            <div class="audit-grid">
+                <div class="audit-stat atk">
+                    <div class="lbl">Ataque perdeu</div>
+                    <div id="audit-atk-count" class="val">-</div>
+                    <div id="audit-atk-pct" class="pct">-</div>
+                </div>
+                <div class="audit-stat def">
+                    <div class="lbl">Defesa perdeu</div>
+                    <div id="audit-def-count" class="val">-</div>
+                    <div id="audit-def-pct" class="pct">-</div>
+                </div>
+            </div>
+
+            <div class="audit-expected">Referência teórica do War 3×3: <strong>~58% Ataque • ~42% Defesa</strong></div>
+
+            <div class="freq-title">Frequência das faces (6.000 dados)</div>
+            <div id="audit-freq" class="freq-list"></div>
+
+            <div class="modal-actions">
+                <button id="audit-close" type="button" class="btn btn-secondary" style="padding:10px;font-size:13px;">Fechar</button>
+                <button id="audit-rerun" type="button" class="btn btn-primary" style="padding:10px;font-size:13px;">Rodar novamente</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            'use strict';
+
+            const STORAGE_KEY = 'war_companion_v2';
+            const DOUBLE_TAP_MS = 400;
+
+            // Posições exatas (linha, coluna) no grid 3x3 para os pontinhos de 1 a 6
+            const PIP_COORDS = {
+                1: [[2, 2]],
+                2: [[1, 1], [3, 3]],
+                3: [[1, 1], [2, 2], [3, 3]],
+                4: [[1, 1], [1, 3], [3, 1], [3, 3]],
+                5: [[1, 1], [1, 3], [2, 2], [3, 1], [3, 3]],
+                6: [[1, 1], [1, 3], [2, 1], [2, 3], [3, 1], [3, 3]]
+            };
+
+            const rollTimers = { red: [null, null, null], yellow: [null, null, null] };
+            const shakeTimers = { red: [null, null, null], yellow: [null, null, null] };
+            const lastTapTime = { red: [0, 0, 0], yellow: [0, 0, 0] };
+
+            let toastTimer = null;
+            let savePillTimer = null;
+            let resetConfirmTimer = null;
+            let isResetConfirming = false;
+            let rollAllConfirmTimer = null;
+            let isRollAllConfirming = false;
+            let matchEndConfirmTimer = null;
+            let isMatchEndConfirming = false;
+            let matchTickInterval = null;
+
+            const ROLL_ALL_DEFAULT_HTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="4"/>
+                    <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/>
+                    <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/>
+                    <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
+                </svg>
+                Rolar Tudo
+            `;
+
+            const ROLL_ALL_CONFIRM_HTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                </svg>
+                Confirmar?
+            `;
+
+            const RESET_DEFAULT_HTML = `
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/>
+                </svg>
+                Resetar
+            `;
+
+            const RESET_CONFIRM_HTML = `
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                </svg>
+                Confirmar?
+            `;
+
+            const FS_EXPAND_SVG = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                </svg>
+            `;
+
+            const FS_COMPRESS_SVG = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 14h6v6m10-10h-6V4m0 6 7-7M3 21l7-7"/>
+                </svg>
+            `;
+
+            function pad2(n) {
+                return String(n).padStart(2, '0');
+            }
+
+            function formatTimeHHMM(ts) {
+                if (!ts) return '';
+                const d = new Date(ts);
+                return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+            }
+
+            function formatDateTime(ts) {
+                if (!ts) return '--/--/---- --:--';
+                const d = new Date(ts);
+                return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+            }
+
+            function formatDuration(ms) {
+                const totalSec = Math.max(0, Math.floor(ms / 1000));
+                const h = Math.floor(totalSec / 3600);
+                const m = Math.floor((totalSec % 3600) / 60);
+                const s = totalSec % 60;
+                return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+            }
+
+            /**
+             * PRNG criptograficamente justo para dado de 6 faces (1..6).
+             * Usa rejection sampling para eliminar qualquer viés de módulo.
+             */
+            function rollDieFair() {
+                if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+                    const arr = new Uint32Array(1);
+                    const limit = Math.floor(0x100000000 / 6) * 6;
+                    let val;
+                    do {
+                        window.crypto.getRandomValues(arr);
+                        val = arr[0];
+                    } while (val >= limit);
+                    return (val % 6) + 1;
+                }
+                return Math.floor(Math.random() * 6) + 1;
+            }
+
+            function showToast(message) {
+                const el = document.getElementById('toast');
+                if (!el) return;
+                if (toastTimer) clearTimeout(toastTimer);
+                el.textContent = message;
+                el.classList.add('show');
+                toastTimer = setTimeout(() => {
+                    el.classList.remove('show');
+                    toastTimer = null;
+                }, 1800);
+            }
+
+            function defaultMatch() {
+                return {
+                    status: 'idle', // 'idle' | 'running' | 'paused' | 'ended'
+                    startedAt: null,
+                    elapsedMs: 0,
+                    lastResumedAt: null,
+                    turns: 0
+                };
+            }
+
+            function defaultState() {
+                return {
+                    red: [null, null, null],
+                    yellow: [null, null, null],
+                    trades: [], // [{ value: number, time: string }]
+                    sorted: false,
+                    match: defaultMatch()
+                };
+            }
+
+            function isValidDieValue(v) {
+                return v === null || (Number.isInteger(v) && v >= 1 && v <= 6);
+            }
+
+            function normalizeTrades(rawTrades) {
+                if (!Array.isArray(rawTrades)) return [];
+                return rawTrades
+                    .map(item => {
+                        if (Number.isInteger(item) && item > 0) {
+                            return { value: item, time: '' };
+                        }
+                        if (item && Number.isInteger(item.value) && item.value > 0) {
+                            return { value: item.value, time: typeof item.time === 'string' ? item.time : '' };
+                        }
+                        return null;
+                    })
+                    .filter(Boolean);
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return defaultState();
+                    const parsed = JSON.parse(raw);
+
+                    const red = Array.isArray(parsed.red) && parsed.red.length === 3 && parsed.red.every(isValidDieValue)
+                        ? parsed.red : [null, null, null];
+                    const yellow = Array.isArray(parsed.yellow) && parsed.yellow.length === 3 && parsed.yellow.every(isValidDieValue)
+                        ? parsed.yellow : [null, null, null];
+                    const trades = normalizeTrades(parsed.trades);
+                    const sorted = Boolean(parsed.sorted);
+
+                    const rawMatch = parsed.match && typeof parsed.match === 'object' ? parsed.match : {};
+                    const validStatuses = ['idle', 'running', 'paused', 'ended'];
+                    const match = {
+                        status: validStatuses.includes(rawMatch.status) ? rawMatch.status : 'idle',
+                        startedAt: typeof rawMatch.startedAt === 'number' ? rawMatch.startedAt : null,
+                        elapsedMs: typeof rawMatch.elapsedMs === 'number' && rawMatch.elapsedMs >= 0 ? rawMatch.elapsedMs : 0,
+                        lastResumedAt: typeof rawMatch.lastResumedAt === 'number' ? rawMatch.lastResumedAt : null,
+                        turns: Number.isInteger(rawMatch.turns) && rawMatch.turns >= 0 ? rawMatch.turns : 0
+                    };
+
+                    return { red, yellow, trades, sorted, match };
+                } catch (err) {
+                    return defaultState();
+                }
+            }
+
+            let state = loadState();
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    const pill = document.getElementById('save-pill');
+                    if (pill) {
+                        pill.classList.add('show');
+                        clearTimeout(savePillTimer);
+                        savePillTimer = setTimeout(() => pill.classList.remove('show'), 1100);
+                    }
+                } catch (err) {
+                    // Ignora caso localStorage esteja bloqueado
+                }
+            }
+
+            function getTradeValue(tradeNumber) {
+                const fixed = [4, 6, 8, 10, 12];
+                if (tradeNumber <= 0) return 0;
+                if (tradeNumber <= fixed.length) return fixed[tradeNumber - 1];
+                return 15 + (tradeNumber - 6) * 5;
+            }
+
+            function clearResetConfirm() {
+                if (resetConfirmTimer) {
+                    clearTimeout(resetConfirmTimer);
+                    resetConfirmTimer = null;
+                }
+                isResetConfirming = false;
+                const btn = document.getElementById('btn-reset');
+                if (btn) {
+                    btn.classList.remove('btn-confirm-reset');
+                    btn.innerHTML = RESET_DEFAULT_HTML;
+                }
+            }
+
+            function clearRollAllConfirm() {
+                if (rollAllConfirmTimer) {
+                    clearTimeout(rollAllConfirmTimer);
+                    rollAllConfirmTimer = null;
+                }
+                isRollAllConfirming = false;
+                const btn = document.getElementById('btn-roll-all');
+                if (btn) {
+                    btn.classList.remove('btn-confirm-reset');
+                    btn.innerHTML = ROLL_ALL_DEFAULT_HTML;
+                }
+            }
+
+            function clearMatchEndConfirm() {
+                if (matchEndConfirmTimer) {
+                    clearTimeout(matchEndConfirmTimer);
+                    matchEndConfirmTimer = null;
+                }
+                isMatchEndConfirming = false;
+                const btn = document.getElementById('btn-match-end');
+                if (btn) {
+                    btn.classList.remove('btn-confirm-reset');
+                    btn.textContent = 'Encerrar';
+                }
+            }
+
+            function clearAllConfirms() {
+                clearResetConfirm();
+                clearRollAllConfirm();
+                clearMatchEndConfirm();
+            }
+
+            function updateResetButtonState() {
+                const btn = document.getElementById('btn-reset');
+                if (!btn) return;
+                const anyActive = [...state.red, ...state.yellow].some(v => v !== null);
+                btn.disabled = !anyActive;
+                if (!anyActive && isResetConfirming) clearResetConfirm();
+            }
+
+            function triggerLockShake(color, index) {
+                const selector = `.die[data-color="${color}"][data-index="${index}"]`;
+                const el = document.querySelector(selector);
+                if (!el) return;
+
+                if (shakeTimers[color][index]) clearTimeout(shakeTimers[color][index]);
+                el.classList.remove('locked-shake');
+                void el.offsetWidth;
+                el.classList.add('locked-shake');
+
+                shakeTimers[color][index] = setTimeout(() => {
+                    const current = document.querySelector(selector);
+                    if (current) current.classList.remove('locked-shake');
+                    shakeTimers[color][index] = null;
+                }, 260);
+            }
+
+            function animateDie(color, index) {
+                const selector = `.die[data-color="${color}"][data-index="${index}"]`;
+                const el = document.querySelector(selector);
+                if (!el) return;
+
+                if (rollTimers[color][index]) clearTimeout(rollTimers[color][index]);
+                el.classList.remove('rolling');
+                void el.offsetWidth;
+                el.classList.add('rolling');
+
+                rollTimers[color][index] = setTimeout(() => {
+                    const current = document.querySelector(selector);
+                    if (current) current.classList.remove('rolling');
+                    rollTimers[color][index] = null;
+                }, 280);
+            }
+
+            function handleDieTap(color, index) {
+                clearAllConfirms();
+                const value = state[color][index];
+
+                // Dado vazio (cinza): gira no primeiro toque
+                if (value === null) {
+                    rollDie(color, index);
+                    return;
+                }
+
+                // Batalha já ordenada: bloqueio total até resetar
+                if (state.sorted) {
+                    triggerLockShake(color, index);
+                    showToast('Batalha travada — resete para rolar novamente');
+                    return;
+                }
+
+                // Dado já rolado: exige duplo toque rápido para re-rolar
+                const now = Date.now();
+                const delta = now - lastTapTime[color][index];
+                if (delta > 0 && delta <= DOUBLE_TAP_MS) {
+                    lastTapTime[color][index] = 0;
+                    rollDie(color, index);
+                } else {
+                    lastTapTime[color][index] = now;
+                    triggerLockShake(color, index);
+                    showToast('Toque 2x para re-rolar');
+                }
+            }
+
+            function buildDie(color, index, value, outcomeClass) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.color = color;
+                btn.dataset.index = String(index);
+                btn.setAttribute(
+                    'aria-label',
+                    `Dado ${color === 'red' ? 'de ataque' : 'de defesa'} ${index + 1}${value ? ', valor ' + value : ', vazio'}`
+                );
+
+                if (value === null) {
+                    btn.className = 'die neutral';
+                    const mark = document.createElement('span');
+                    mark.className = 'die-empty-mark';
+                    mark.textContent = '?';
+                    btn.appendChild(mark);
+                } else {
+                    btn.className = `die ${color}${outcomeClass ? ' ' + outcomeClass : ''}`;
+                    const coords = PIP_COORDS[value] || [];
+                    for (let i = 0; i < coords.length; i++) {
+                        const [row, col] = coords[i];
+                        const pip = document.createElement('span');
+                        pip.className = 'pip';
+                        pip.style.gridRow = String(row);
+                        pip.style.gridColumn = String(col);
+                        btn.appendChild(pip);
+                    }
+
+                    const lockIcon = document.createElement('span');
+                    lockIcon.className = 'die-lock-icon';
+                    lockIcon.setAttribute('aria-hidden', 'true');
+                    lockIcon.innerHTML = `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+                    btn.appendChild(lockIcon);
+                }
+
+                btn.addEventListener('click', () => handleDieTap(color, index));
+                return btn;
+            }
+
+            function renderDice() {
+                const rowsContainer = document.getElementById('duel-rows');
+                const banner = document.getElementById('result-banner');
+                const summary = document.getElementById('result-summary');
+
+                rowsContainer.innerHTML = '';
+
+                let atkWins = 0;
+                let defWins = 0;
+                let duels = 0;
+
+                for (let i = 0; i < 3; i++) {
+                    const r = state.red[i];
+                    const y = state.yellow[i];
+
+                    let redOutcome = '';
+                    let yellowOutcome = '';
+                    let badgeClass = 'duel-badge';
+                    let badgeText = 'vs';
+
+                    if (state.sorted && r !== null && y !== null) {
+                        duels++;
+                        if (r > y) {
+                            atkWins++;
+                            redOutcome = 'win';
+                            yellowOutcome = 'loss';
+                            badgeClass = 'duel-badge atk-win';
+                            badgeText = `${r}×${y}\nATK`;
+                        } else {
+                            defWins++;
+                            yellowOutcome = 'win';
+                            redOutcome = 'loss';
+                            badgeClass = 'duel-badge def-win';
+                            badgeText = r === y ? `${r}×${y}\nEMP` : `${r}×${y}\nDEF`;
+                        }
+                    }
+
+                    const row = document.createElement('div');
+                    row.className = 'duel-row';
+
+                    const leftSlot = document.createElement('div');
+                    leftSlot.className = 'die-slot';
+                    leftSlot.appendChild(buildDie('red', i, r, redOutcome));
+
+                    const badge = document.createElement('div');
+                    badge.className = badgeClass;
+                    badge.textContent = badgeText;
+
+                    const rightSlot = document.createElement('div');
+                    rightSlot.className = 'die-slot';
+                    rightSlot.appendChild(buildDie('yellow', i, y, yellowOutcome));
+
+                    row.appendChild(leftSlot);
+                    row.appendChild(badge);
+                    row.appendChild(rightSlot);
+                    rowsContainer.appendChild(row);
+                }
+
+                if (duels > 0) {
+                    banner.classList.add('show');
+                    summary.innerHTML =
+                        `<span class="atk-txt">Ataque perdeu ${defWins}</span>` +
+                        `<span class="sep">•</span>` +
+                        `<span class="def-txt">Defesa perdeu ${atkWins}</span>`;
+                } else {
+                    banner.classList.remove('show');
+                    summary.textContent = '';
+                }
+
+                updateResetButtonState();
+            }
+
+            function rollDie(color, index) {
+                state[color][index] = rollDieFair();
+                state.sorted = false;
+                saveState();
+                renderDice();
+                animateDie(color, index);
+            }
+
+            function sortDescNullsLast(arr) {
+                return [...arr].sort((a, b) => {
+                    if (a === null && b === null) return 0;
+                    if (a === null) return 1;
+                    if (b === null) return -1;
+                    return b - a;
+                });
+            }
+
+            function handleSort() {
+                clearAllConfirms();
+                const anyActive = [...state.red, ...state.yellow].some(v => v !== null);
+                if (!anyActive) return;
+
+                state.red = sortDescNullsLast(state.red);
+                state.yellow = sortDescNullsLast(state.yellow);
+                state.sorted = true;
+                saveState();
+                renderDice();
+            }
+
+            function handleRollAll() {
+                clearResetConfirm();
+                clearMatchEndConfirm();
+
+                if (!isRollAllConfirming) {
+                    isRollAllConfirming = true;
+                    const btn = document.getElementById('btn-roll-all');
+                    btn.classList.add('btn-confirm-reset');
+                    btn.innerHTML = ROLL_ALL_CONFIRM_HTML;
+
+                    rollAllConfirmTimer = setTimeout(() => {
+                        clearRollAllConfirm();
+                    }, 3000);
+                    return;
+                }
+
+                clearRollAllConfirm();
+
+                const newRed = [rollDieFair(), rollDieFair(), rollDieFair()];
+                const newYellow = [rollDieFair(), rollDieFair(), rollDieFair()];
+
+                state.red = sortDescNullsLast(newRed);
+                state.yellow = sortDescNullsLast(newYellow);
+                state.sorted = true;
+                saveState();
+                renderDice();
+
+                ['red', 'yellow'].forEach(color => {
+                    for (let i = 0; i < 3; i++) {
+                        lastTapTime[color][i] = 0;
+                        animateDie(color, i);
+                    }
+                });
+            }
+
+            function handleResetDice() {
+                clearRollAllConfirm();
+                clearMatchEndConfirm();
+                const anyActive = [...state.red, ...state.yellow].some(v => v !== null);
+                if (!anyActive) return;
+
+                if (!isResetConfirming) {
+                    isResetConfirming = true;
+                    const btn = document.getElementById('btn-reset');
+                    btn.classList.add('btn-confirm-reset');
+                    btn.innerHTML = RESET_CONFIRM_HTML;
+
+                    resetConfirmTimer = setTimeout(() => {
+                        clearResetConfirm();
+                    }, 3000);
+                    return;
+                }
+
+                clearResetConfirm();
+
+                ['red', 'yellow'].forEach(color => {
+                    for (let i = 0; i < 3; i++) {
+                        if (rollTimers[color][i]) {
+                            clearTimeout(rollTimers[color][i]);
+                            rollTimers[color][i] = null;
+                        }
+                        if (shakeTimers[color][i]) {
+                            clearTimeout(shakeTimers[color][i]);
+                            shakeTimers[color][i] = null;
+                        }
+                        lastTapTime[color][i] = 0;
+                    }
+                });
+
+                state.red = [null, null, null];
+                state.yellow = [null, null, null];
+                state.sorted = false;
+                saveState();
+                renderDice();
+            }
+
+            function renderTrades() {
+                const count = state.trades.length;
+                const nextVal = getTradeValue(count + 1);
+                const last = count > 0 ? state.trades[count - 1] : null;
+
+                document.getElementById('trade-count').textContent = `#${count}`;
+                document.getElementById('next-trade-val').textContent = `${nextVal} ex.`;
+                document.getElementById('btn-trade-undo').disabled = count === 0;
+
+                const lastMetaEl = document.getElementById('trade-last-meta');
+                if (last) {
+                    const timePart = last.time ? ` • ${last.time}` : '';
+                    lastMetaEl.textContent = `(${last.value} ex.${timePart})`;
+                } else {
+                    lastMetaEl.textContent = '';
+                }
+
+                document.getElementById('last-trade-text').textContent = last
+                    ? `Última (#${count}): ${last.value} ex.${last.time ? ' às ' + last.time : ''}`
+                    : 'Nenhuma troca registrada';
+
+                const chips = document.getElementById('hist-chips');
+                chips.innerHTML = '';
+
+                if (count === 0) {
+                    const empty = document.createElement('span');
+                    empty.className = 'hist-empty';
+                    empty.textContent = 'Nenhuma troca registrada ainda.';
+                    chips.appendChild(empty);
+                    return;
+                }
+
+                for (let i = count - 1; i >= 0; i--) {
+                    const t = state.trades[i];
+                    const chip = document.createElement('div');
+                    chip.className = 'hist-chip';
+                    const timeHtml = t.time ? `<span class="chip-time">(${t.time})</span>` : '';
+                    chip.innerHTML = `<span>#${i + 1}</span>${t.value} ex.${timeHtml}`;
+                    chips.appendChild(chip);
+                }
+            }
+
+            // =========================================================
+            // INFORMAÇÕES DA PARTIDA ATUAL & TURNOS
+            // =========================================================
+            function getMatchElapsedMs() {
+                const m = state.match;
+                if (m.status === 'running' && m.lastResumedAt !== null) {
+                    return m.elapsedMs + Math.max(0, Date.now() - m.lastResumedAt);
+                }
+                return m.elapsedMs;
+            }
+
+            function syncMatchTicker() {
+                if (matchTickInterval) {
+                    clearInterval(matchTickInterval);
+                    matchTickInterval = null;
+                }
+                if (state.match.status === 'running') {
+                    matchTickInterval = setInterval(() => {
+                        const durEl = document.getElementById('match-duration-val');
+                        if (durEl) durEl.textContent = formatDuration(getMatchElapsedMs());
+                    }, 1000);
+                }
+            }
+
+            function renderMatch() {
+                const m = state.match;
+                const badge = document.getElementById('match-status-badge');
+                const startEl = document.getElementById('match-start-val');
+                const durEl = document.getElementById('match-duration-val');
+                const turnsEl = document.getElementById('match-turns-val');
+                const btnStart = document.getElementById('btn-match-start');
+                const btnPause = document.getElementById('btn-match-pause');
+                const btnEnd = document.getElementById('btn-match-end');
+                const btnUndoTurn = document.getElementById('btn-turn-undo');
+
+                badge.className = 'match-status-badge';
+                if (m.status === 'running') {
+                    badge.classList.add('running');
+                    badge.textContent = 'Em andamento';
+                } else if (m.status === 'paused') {
+                    badge.classList.add('paused');
+                    badge.textContent = 'Pausada';
+                } else if (m.status === 'ended') {
+                    badge.classList.add('ended');
+                    badge.textContent = 'Encerrada';
+                } else {
+                    badge.textContent = 'Não iniciada';
+                }
+
+                startEl.textContent = formatDateTime(m.startedAt);
+                durEl.textContent = formatDuration(getMatchElapsedMs());
+                turnsEl.textContent = String(m.turns);
+
+                if (m.status === 'running') {
+                    btnStart.textContent = 'Iniciar';
+                    btnStart.disabled = true;
+                    btnPause.disabled = false;
+                    btnEnd.disabled = false;
+                } else if (m.status === 'paused') {
+                    btnStart.textContent = 'Retomar';
+                    btnStart.disabled = false;
+                    btnPause.disabled = true;
+                    btnEnd.disabled = false;
+                } else {
+                    // idle ou ended
+                    btnStart.textContent = 'Iniciar';
+                    btnStart.disabled = false;
+                    btnPause.disabled = true;
+                    btnEnd.disabled = true;
+                }
+
+                btnUndoTurn.disabled = m.turns <= 0;
+                syncMatchTicker();
+            }
+
+            function handleMatchStart() {
+                clearAllConfirms();
+                const now = Date.now();
+                const m = state.match;
+
+                if (m.status === 'paused') {
+                    m.status = 'running';
+                    m.lastResumedAt = now;
+                    showToast('Partida retomada');
+                } else {
+                    m.status = 'running';
+                    m.startedAt = now;
+                    m.elapsedMs = 0;
+                    m.lastResumedAt = now;
+                    m.turns = 0;
+                    showToast('Partida iniciada!');
+                }
+                saveState();
+                renderMatch();
+            }
+
+            function handleMatchPause() {
+                clearAllConfirms();
+                const m = state.match;
+                if (m.status !== 'running') return;
+
+                m.elapsedMs = getMatchElapsedMs();
+                m.lastResumedAt = null;
+                m.status = 'paused';
+                saveState();
+                renderMatch();
+                showToast('Partida pausada');
+            }
+
+            function handleMatchEnd() {
+                clearResetConfirm();
+                clearRollAllConfirm();
+                const m = state.match;
+                if (m.status !== 'running' && m.status !== 'paused') return;
+
+                if (!isMatchEndConfirming) {
+                    isMatchEndConfirming = true;
+                    const btn = document.getElementById('btn-match-end');
+                    btn.classList.add('btn-confirm-reset');
+                    btn.textContent = 'Confirmar?';
+
+                    matchEndConfirmTimer = setTimeout(() => {
+                        clearMatchEndConfirm();
+                    }, 3000);
+                    return;
+                }
+
+                clearMatchEndConfirm();
+                m.elapsedMs = getMatchElapsedMs();
+                m.lastResumedAt = null;
+                m.status = 'ended';
+                saveState();
+                renderMatch();
+                showToast('Partida encerrada');
+            }
+
+            function handleNewTurn() {
+                clearAllConfirms();
+                state.match.turns += 1;
+                saveState();
+                renderMatch();
+            }
+
+            function handleUndoTurn() {
+                clearAllConfirms();
+                if (state.match.turns <= 0) return;
+                state.match.turns -= 1;
+                saveState();
+                renderMatch();
+            }
+
+            function runAuditSimulation(battles = 1000) {
+                let atkLosses = 0;
+                let defLosses = 0;
+                const freq = [0, 0, 0, 0, 0, 0, 0]; // índice 1..6
+
+                for (let b = 0; b < battles; b++) {
+                    const atk = [rollDieFair(), rollDieFair(), rollDieFair()].sort((a, c) => c - a);
+                    const def = [rollDieFair(), rollDieFair(), rollDieFair()].sort((a, c) => c - a);
+
+                    for (let i = 0; i < 3; i++) {
+                        freq[atk[i]]++;
+                        freq[def[i]]++;
+                        if (atk[i] > def[i]) defLosses++;
+                        else atkLosses++;
+                    }
+                }
+
+                const totalLosses = atkLosses + defLosses;
+                const atkPct = ((atkLosses / totalLosses) * 100).toFixed(1);
+                const defPct = ((defLosses / totalLosses) * 100).toFixed(1);
+                const totalDice = battles * 6;
+
+                document.getElementById('audit-atk-count').textContent = String(atkLosses);
+                document.getElementById('audit-atk-pct').textContent = `${atkPct}% das baixas`;
+                document.getElementById('audit-def-count').textContent = String(defLosses);
+                document.getElementById('audit-def-pct').textContent = `${defPct}% das baixas`;
+
+                const freqContainer = document.getElementById('audit-freq');
+                freqContainer.innerHTML = '';
+                for (let face = 1; face <= 6; face++) {
+                    const pct = ((freq[face] / totalDice) * 100).toFixed(1);
+                    const item = document.createElement('div');
+                    item.className = 'freq-item';
+                    item.innerHTML = `<strong>Face ${face}</strong><span>${freq[face]} (${pct}%)</span>`;
+                    freqContainer.appendChild(item);
+                }
+            }
+
+            // Listeners dos botões de dados
+            document.getElementById('btn-roll-all').addEventListener('click', handleRollAll);
+            document.getElementById('btn-sort').addEventListener('click', handleSort);
+            document.getElementById('btn-reset').addEventListener('click', handleResetDice);
+
+            // Listeners das trocas
+            document.getElementById('btn-trade-add').addEventListener('click', () => {
+                clearAllConfirms();
+                state.trades.push({
+                    value: getTradeValue(state.trades.length + 1),
+                    time: formatTimeHHMM(Date.now())
+                });
+                saveState();
+                renderTrades();
+            });
+
+            document.getElementById('btn-trade-undo').addEventListener('click', () => {
+                clearAllConfirms();
+                if (state.trades.length === 0) return;
+                state.trades.pop();
+                saveState();
+                renderTrades();
+            });
+
+            document.getElementById('btn-trade-hist').addEventListener('click', () => {
+                clearAllConfirms();
+                document.getElementById('trade-history-panel').classList.toggle('open');
+            });
+
+            // Listeners da partida atual e turnos
+            document.getElementById('btn-match-start').addEventListener('click', handleMatchStart);
+            document.getElementById('btn-match-pause').addEventListener('click', handleMatchPause);
+            document.getElementById('btn-match-end').addEventListener('click', handleMatchEnd);
+            document.getElementById('btn-turn-new').addEventListener('click', handleNewTurn);
+            document.getElementById('btn-turn-undo').addEventListener('click', handleUndoTurn);
+
+            // Modal de confirmação para zerar trocas
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('btn-trade-reset').addEventListener('click', () => {
+                clearAllConfirms();
+                if (state.trades.length === 0) return;
+                modal.classList.add('open');
+            });
+            document.getElementById('modal-cancel').addEventListener('click', () => {
+                modal.classList.remove('open');
+            });
+            document.getElementById('modal-confirm').addEventListener('click', () => {
+                state.trades = [];
+                saveState();
+                renderTrades();
+                modal.classList.remove('open');
+            });
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.remove('open');
+            });
+
+            // Modal de auditoria
+            const auditModal = document.getElementById('audit-modal');
+            document.getElementById('btn-audit').addEventListener('click', () => {
+                clearAllConfirms();
+                runAuditSimulation(1000);
+                auditModal.classList.add('open');
+            });
+            document.getElementById('audit-close').addEventListener('click', () => {
+                auditModal.classList.remove('open');
+            });
+            document.getElementById('audit-rerun').addEventListener('click', () => {
+                runAuditSimulation(1000);
+            });
+            auditModal.addEventListener('click', (e) => {
+                if (e.target === auditModal) auditModal.classList.remove('open');
+            });
+
+            // Tela Cheia com fallback webkit
+            const btnFullscreen = document.getElementById('btn-fullscreen');
+
+            function getFullscreenElement() {
+                return document.fullscreenElement || document.webkitFullscreenElement || null;
+            }
+
+            function updateFullscreenButton() {
+                if (!btnFullscreen) return;
+                const isFs = Boolean(getFullscreenElement());
+                btnFullscreen.innerHTML = isFs ? FS_COMPRESS_SVG : FS_EXPAND_SVG;
+                const label = isFs ? 'Sair da tela cheia' : 'Tela cheia';
+                btnFullscreen.title = label;
+                btnFullscreen.setAttribute('aria-label', label);
+            }
+
+            function toggleFullscreen() {
+                clearAllConfirms();
+                try {
+                    const isFs = Boolean(getFullscreenElement());
+                    if (!isFs) {
+                        const el = document.documentElement;
+                        const request = el.requestFullscreen || el.webkitRequestFullscreen;
+                        if (typeof request !== 'function') {
+                            showToast('Tela cheia não suportada neste navegador');
+                            return;
+                        }
+                        const p = request.call(el);
+                        if (p && typeof p.catch === 'function') {
+                            p.catch(() => showToast('Não foi possível ativar a tela cheia'));
+                        }
+                    } else {
+                        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+                        if (typeof exit !== 'function') return;
+                        const p = exit.call(document);
+                        if (p && typeof p.catch === 'function') p.catch(() => {});
+                    }
+                } catch (err) {
+                    showToast('Tela cheia indisponível neste navegador');
+                }
+            }
+
+            if (btnFullscreen) btnFullscreen.addEventListener('click', toggleFullscreen);
+            document.addEventListener('fullscreenchange', updateFullscreenButton);
+            document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+            updateFullscreenButton();
+
+            // Inicialização
+            renderDice();
+            renderTrades();
+            renderMatch();
+        })();
+    </script>
+</body>
+</html>
