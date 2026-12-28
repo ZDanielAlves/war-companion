@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>War Companion - Batalha de Dados e Trocas (v2026.12.28-build0031)</title>
+    <title>War Companion - Batalha de Dados e Trocas (v2026.12.28-build0040)</title>
     <style>
         /* =========================================================
            RESET & VARIÁVEIS DE TEMA (DARK SLATE)
@@ -290,6 +290,86 @@
             justify-content: center;
             align-items: center;
             width: 100%;
+            gap: 8px;
+        }
+
+        .die-loss-marker {
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            position: relative;
+            border-radius: 999px;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .die-loss-marker.atk {
+            color: #fca5a5;
+            background: rgba(127, 29, 29, 0.55);
+            border: 1.5px solid rgba(248, 113, 113, 0.72);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.25);
+        }
+
+        .die-loss-marker.def {
+            color: #fef08a;
+            background: rgba(133, 77, 14, 0.5);
+            border: 1.5px solid rgba(250, 204, 21, 0.72);
+            box-shadow: 0 0 10px rgba(234, 179, 8, 0.22);
+        }
+
+        @keyframes skullFadeIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.72);
+            }
+            65% {
+                opacity: 1;
+                transform: scale(1.08);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes skullFadeCycle {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            24% {
+                opacity: 0;
+                transform: scale(0.76);
+            }
+            60% {
+                opacity: 1;
+                transform: scale(1.06);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .die-loss-marker svg {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+
+        .die-loss-marker.fade-in {
+            animation: skullFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .die-loss-marker.fade-cycle {
+            animation: skullFadeCycle 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .die-loss-marker.empty {
+            visibility: hidden;
+            pointer-events: none;
         }
 
         /* Dado quadrado responsivo com grid 3x3 exato */
@@ -301,11 +381,11 @@
             aspect-ratio: 1 / 1;
             margin: 0 auto;
             border-radius: 16px;
-            padding: 13%;
+            padding: 11%;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             grid-template-rows: repeat(3, 1fr);
-            gap: 4px;
+            gap: 3px;
             align-items: center;
             justify-items: center;
             cursor: pointer;
@@ -355,8 +435,8 @@
         .pip {
             width: 100%;
             height: 100%;
-            max-width: 13px;
-            max-height: 13px;
+            max-width: 17px;
+            max-height: 17px;
             border-radius: 999px;
             box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
         }
@@ -620,6 +700,156 @@
         .result-banner.show {
             opacity: 1;
             visibility: visible;
+        }
+
+        /* =========================================================
+           EFEITOS ESPECIAIS NA REVELAÇÃO (MASSACRE / BLINDADO)
+           ========================================================= */
+        .result-banner {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-special-pill {
+            display: none;
+            font-size: 9px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .result-special-pill.show {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .result-special-pill.massacre {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(248, 113, 113, 0.55);
+        }
+
+        .result-special-pill.blindado {
+            background: rgba(234, 179, 8, 0.2);
+            color: #fde047;
+            border: 1px solid rgba(250, 204, 21, 0.55);
+        }
+
+        @keyframes specialPop {
+            0%   { transform: scale(0.95); }
+            35%  { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes bannerShake {
+            0%, 100% { transform: translateX(0); }
+            20%      { transform: translateX(-5px); }
+            40%      { transform: translateX(5px); }
+            60%      { transform: translateX(-3px); }
+            80%      { transform: translateX(3px); }
+        }
+
+        @keyframes bannerFlashRed {
+            0%   { box-shadow: inset 0 0 0 2px rgba(248, 113, 113, 0.9), 0 0 24px rgba(239, 68, 68, 0.55); }
+            100% { box-shadow: inset 0 0 0 0 rgba(248, 113, 113, 0), 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        @keyframes bannerFlashGold {
+            0%   { box-shadow: inset 0 0 0 2px rgba(250, 204, 21, 0.95), 0 0 24px rgba(234, 179, 8, 0.55); }
+            100% { box-shadow: inset 0 0 0 0 rgba(250, 204, 21, 0), 0 0 0 rgba(234, 179, 8, 0); }
+        }
+
+        @keyframes massacreShockwave {
+            0%   { transform: translateX(-115%) skewX(-18deg); opacity: 0.85; }
+            100% { transform: translateX(155%) skewX(-18deg); opacity: 0; }
+        }
+
+        @keyframes massacreImpact {
+            0%   { transform: scale(0.92); }
+            22%  { transform: scale(1.06); }
+            45%  { transform: translateX(-5px) scale(1.02); }
+            65%  { transform: translateX(5px) scale(1.01); }
+            85%  { transform: translateX(-2px); }
+            100% { transform: translateX(0) scale(1); }
+        }
+
+        @keyframes massacreDicePulse {
+            0%   { box-shadow: 0 0 0 3px #ef4444, 0 0 24px rgba(239, 68, 68, 0.95); transform: scale(1.07); }
+            100% { box-shadow: 0 0 0 3px var(--win), 0 8px 18px rgba(34, 197, 94, 0.45); transform: scale(1); }
+        }
+
+        .result-banner.fx-massacre::after {
+            content: '';
+            position: absolute;
+            top: -20%;
+            bottom: -20%;
+            width: 52%;
+            background: linear-gradient(90deg, transparent, rgba(248, 113, 113, 0.38), rgba(254, 202, 202, 0.65), transparent);
+            pointer-events: none;
+            animation: massacreShockwave 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .result-banner.fx-massacre {
+            border-color: rgba(248, 113, 113, 0.95);
+            background: linear-gradient(180deg, rgba(127, 29, 29, 0.45), rgba(15, 23, 42, 0.92));
+            animation: massacreImpact 0.55s cubic-bezier(0.22, 1, 0.36, 1), bannerFlashRed 1.25s ease-out;
+        }
+
+        .result-banner.fx-massacre .loss-capsule.def {
+            box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.75), 0 0 20px rgba(239, 68, 68, 0.45);
+        }
+
+        .die.red.massacre-die {
+            animation: massacreDicePulse 0.95s ease-out;
+        }
+
+        @keyframes crackReveal {
+            0%   { opacity: 0; transform: scale(0.86); }
+            25%  { opacity: 1; transform: scale(1.04); }
+            100% { opacity: 0.95; transform: scale(1); }
+        }
+
+        @keyframes crackedDieImpact {
+            0%   { transform: translateX(0) rotate(0deg); }
+            22%  { transform: translateX(-4px) rotate(-2deg); }
+            45%  { transform: translateX(4px) rotate(2deg); }
+            70%  { transform: translateX(-2px) rotate(-1deg); }
+            100% { transform: translateX(0) rotate(0deg); }
+        }
+
+        .die-crack-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 7;
+            border-radius: inherit;
+            animation: crackReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .die.cracked-yellow,
+        .die.cracked-red {
+            animation: crackedDieImpact 0.42s ease-out;
+        }
+
+        .die.cracked-yellow {
+            border-color: rgba(120, 53, 15, 0.95) !important;
+            box-shadow: inset 0 0 0 2px rgba(15, 23, 42, 0.45), 0 0 14px rgba(239, 68, 68, 0.35);
+        }
+
+        .die.cracked-red {
+            border-color: rgba(69, 10, 10, 0.95) !important;
+            box-shadow: inset 0 0 0 2px rgba(15, 23, 42, 0.55), 0 0 14px rgba(250, 204, 21, 0.35);
+        }
+
+        .result-banner.fx-blindado {
+            border-color: rgba(250, 204, 21, 0.85);
+            animation: bannerShake 0.42s ease-in-out, bannerFlashGold 0.95s ease-out;
         }
 
         .result-header {
@@ -1593,7 +1823,7 @@
                 </div>
                 <div class="brand-text">
                     <h1>War Companion</h1>
-                    <p>Batalha de Dados • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.28-build0031</button></p>
+                    <p>Batalha de Dados • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.28-build0040</button></p>
                 </div>
             </div>
             <div class="header-actions">
@@ -1665,6 +1895,7 @@
                         <span class="result-dot" aria-hidden="true"></span>
                         Resultado da Batalha
                     </span>
+                    <span id="result-special-pill" class="result-special-pill" aria-live="polite"></span>
                 </div>
                 <div id="result-summary" class="result-capsules"></div>
                 <div class="result-sub">Maior × Maior • Empate favorece a Defesa</div>
@@ -1823,8 +2054,44 @@
     <div id="changelog-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="changelog-title">
         <div class="modal-box">
             <h3 id="changelog-title">Notas de Versão</h3>
-            <p style="margin-bottom:6px;">Histórico de alterações do <strong>War Companion</strong> (builds 0007 a 0031).</p>
+            <p style="margin-bottom:6px;">Histórico de alterações do <strong>War Companion</strong> (builds 0007 a 0040).</p>
             <div class="changelog-list">
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0040</strong>
+                    Aplica <strong>fade-out + fade-in</strong> nas caveirinhas apenas quando já estavam visíveis antes; se estavam ocultas, faz apenas <strong>fade-in</strong>.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0039</strong>
+                    Adiciona animação de <strong>fade-out + fade-in</strong> escalonada nas caveirinhas laterais ao revelar o resultado da batalha.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0038</strong>
+                    Substitui o soldadinho com <strong>×</strong> ao lado dos dados perdedores por uma <strong>caveirinha</strong> mais nítida e destacada.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0037</strong>
+                    Adiciona o ícone de soldadinho com <strong>×</strong> à esquerda dos dados vermelhos que perderam e à direita dos dados amarelos que perderam durante o resultado da batalha.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0036</strong>
+                    Aumenta o tamanho das bolinhas dos dados (<code>.pip</code> de 13px para 17px) com leve ajuste no espaçamento interno para melhor visibilidade.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0035</strong>
+                    Adiciona rachaduras nos dados perdedores do efeito de batalha: <strong>dados amarelos rachados</strong> no Massacre e <strong>dados vermelhos rachados</strong> no Blindado.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0034</strong>
+                    Nomeia os efeitos especiais como <strong>Efeito de batalha</strong> e adiciona opção para habilitar ou desabilitar no modal de Notas de Versão (salva localmente).
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0033</strong>
+                    Refaz o <strong>Massacre (3/3 ATK)</strong> com onda de choque, pulso escalonado nos 3 dados vermelhos e áudio grave encorpado (sem o agudo estridente).
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0032</strong>
+                    Adiciona efeitos especiais <strong>Massacre (3/3 ATK)</strong> e <strong>Blindado (3/3 DEF)</strong> na revelação do resultado e no <strong>Rolar Tudo</strong>, ignorando Desordenar/Reordenar.
+                </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0031</strong>
                     Corrige a referência teórica do modal de Auditoria 3×3 para <strong>~63% Ataque • ~37% Defesa</strong> (3 pares ordenados, empate para a defesa).
@@ -1925,6 +2192,12 @@
                     <strong>v2026.12.28-build0007</strong>
                     Versão base da série atual.
                 </div>
+            </div>
+            <div class="debug-box">
+                <label class="debug-toggle" for="chk-battle-effects">
+                    <input id="chk-battle-effects" type="checkbox">
+                    <span>Efeito de batalha (Massacre / Blindado)</span>
+                </label>
             </div>
             <div class="debug-box">
                 <label class="debug-toggle" for="chk-debug-log">
@@ -2095,6 +2368,11 @@
                 updateDebugUI();
             }
 
+            function updateBattleEffectsUI() {
+                const chkFx = document.getElementById('chk-battle-effects');
+                if (chkFx) chkFx.checked = Boolean(state.battleEffectsEnabled);
+            }
+
             function updateDebugUI() {
                 const chk = document.getElementById('chk-debug-log');
                 const cnt = document.getElementById('debug-log-count');
@@ -2111,7 +2389,7 @@
                 const items = Array.isArray(state.debugLog) ? state.debugLog : [];
                 if (items.length === 0) return;
                 const lines = [
-                    `War Companion v2026.12.28-build0031 - Log de ações (${items.length} eventos, mais recente primeiro)`,
+                    `War Companion v2026.12.28-build0040 - Log de ações (${items.length} eventos, mais recente primeiro)`,
                     `Estado atual: red=[${state.red.join(',')}] yellow=[${state.yellow.join(',')}] sorted=${state.sorted} hasPreSort=${Boolean(state.preSort)} hasResult=${Boolean(state.battleResult)}`,
                     '---'
                 ];
@@ -2165,6 +2443,8 @@
                     battleResult: null,
                     soundEnabled: true,
 					vibrateEnabled: true,
+                    battleEffectsEnabled: true,
+                    battleFxKind: null,
                     debugLogEnabled: false,
                     debugLog: [],
                     match: defaultMatch()
@@ -2216,6 +2496,7 @@
 
                     const soundEnabled = typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true;
                     const vibrateEnabled = typeof parsed.vibrateEnabled === 'boolean' ? parsed.vibrateEnabled : true;
+                    const battleEffectsEnabled = typeof parsed.battleEffectsEnabled === 'boolean' ? parsed.battleEffectsEnabled : true;
                     const battleHistory = normalizeBattleHistory(parsed.battleHistory);
                     const rawPreSort = parsed.preSort;
                     const validPreSort = (
@@ -2238,11 +2519,14 @@
                         defLoss: rawRes.defLoss,
                         duelsCount: rawRes.duelsCount
                     } : null;
+                    const battleFxKind = (parsed.battleFxKind === 'massacre' || parsed.battleFxKind === 'blindado')
+                        ? parsed.battleFxKind
+                        : null;
 					const debugLogEnabled = Boolean(parsed.debugLogEnabled);
                     const debugLog = Array.isArray(parsed.debugLog)
                         ? parsed.debugLog.filter(x => x && typeof x === 'object').slice(0, DEBUG_LOG_LIMIT)
                         : [];
-                    return { red, yellow, trades, battleHistory, sorted, unsortedView, preSort: validPreSort, battleResult: validBattleResult, soundEnabled, vibrateEnabled, debugLogEnabled, debugLog, match };
+                    return { red, yellow, trades, battleHistory, sorted, unsortedView, preSort: validPreSort, battleResult: validBattleResult, soundEnabled, vibrateEnabled, battleEffectsEnabled, battleFxKind, debugLogEnabled, debugLog, match };
                 } catch (err) {
                     return defaultState();
                 }
@@ -2395,6 +2679,22 @@
                         playTone(329.63, 329.63, 0.08, 'triangle', 0.055, 0);
                         playTone(220, 196, 0.15, 'triangle', 0.065, 0.085);
                         break;
+                    case 'massacre':
+                        // Impacto grave (sub-kick) + rajada filtrada sem agudos estridentes
+                        playTone(135, 42, 0.24, 'sine', 0.16, 0);
+                        playNoiseBurst(520, 0.11, 0.13, 0.01, 1.1);
+                        // Acorde de poder grave (Fá/Dó / quinta encorpada)
+                        playTone(110, 110, 0.22, 'sawtooth', 0.045, 0.09);
+                        playTone(164.81, 164.81, 0.24, 'triangle', 0.08, 0.09);
+                        // Segundo golpe de confirmação
+                        playTone(146.83, 52, 0.26, 'sine', 0.14, 0.22);
+                        playTone(220, 220, 0.28, 'triangle', 0.075, 0.24);
+                        break;
+                    case 'blindado':
+                        playTone(190, 95, 0.11, 'triangle', 0.09, 0);
+                        playTone(280, 140, 0.14, 'sawtooth', 0.045, 0.07);
+                        playTone(140, 85, 0.16, 'triangle', 0.085, 0.15);
+                        break;
                     case 'audit':
                         playTone(587.33, 587.33, 0.06, 'sine', 0.045, 0);
                         playTone(880, 880, 0.09, 'sine', 0.045, 0.055);
@@ -2458,6 +2758,8 @@
 				matchStart: [18, 25, 18],
 				matchPause: 25,
 				matchEnd: [45, 40, 65],
+				massacre: [45, 25, 65, 25, 110],
+				blindado: [55, 30, 55],
 				audit: [12, 20, 12]
 			};
 
@@ -2846,6 +3148,121 @@
                 `;
             }
 
+            let specialFxTimer = null;
+
+            function getSpecialOutcome(res) {
+                if (!res || res.duelsCount !== 3) return null;
+                if (res.atkLoss === 0 && res.defLoss === 3) return 'massacre';
+                if (res.atkLoss === 3 && res.defLoss === 0) return 'blindado';
+                return null;
+            }
+
+            function createCrackOverlay(color) {
+                const ns = 'http://www.w3.org/2000/svg';
+                const svg = document.createElementNS(ns, 'svg');
+                svg.setAttribute('class', 'die-crack-svg');
+                svg.setAttribute('viewBox', '0 0 100 100');
+                svg.setAttribute('aria-hidden', 'true');
+
+                const strokeColor = color === 'yellow' ? 'rgba(69, 26, 3, 0.92)' : 'rgba(254, 202, 202, 0.9)';
+                const glowColor = color === 'yellow' ? 'rgba(255, 255, 255, 0.45)' : 'rgba(15, 23, 42, 0.72)';
+
+                const paths = [
+                    'M 12 8 L 36 32 L 28 54 L 54 74 L 44 95',
+                    'M 36 32 L 66 24 L 88 10',
+                    'M 54 74 L 82 66 L 94 90',
+                    'M 28 54 L 8 68'
+                ];
+
+                paths.forEach((d, i) => {
+                    const shadow = document.createElementNS(ns, 'path');
+                    shadow.setAttribute('d', d);
+                    shadow.setAttribute('fill', 'none');
+                    shadow.setAttribute('stroke', glowColor);
+                    shadow.setAttribute('stroke-width', i === 0 ? '4.8' : '3.6');
+                    shadow.setAttribute('stroke-linecap', 'round');
+                    shadow.setAttribute('stroke-linejoin', 'round');
+                    svg.appendChild(shadow);
+
+                    const line = document.createElementNS(ns, 'path');
+                    line.setAttribute('d', d);
+                    line.setAttribute('fill', 'none');
+                    line.setAttribute('stroke', strokeColor);
+                    line.setAttribute('stroke-width', i === 0 ? '2.4' : '1.7');
+                    line.setAttribute('stroke-linecap', 'round');
+                    line.setAttribute('stroke-linejoin', 'round');
+                    svg.appendChild(line);
+                });
+
+                return svg;
+            }
+
+            function applyCrackedDice(kind) {
+                document.querySelectorAll('.die-crack-svg').forEach(n => n.remove());
+                document.querySelectorAll('.die.cracked-yellow, .die.cracked-red').forEach(d => {
+                    d.classList.remove('cracked-yellow', 'cracked-red');
+                });
+                if (!kind || !state.battleEffectsEnabled) return;
+
+                const targetColor = kind === 'massacre' ? 'yellow' : (kind === 'blindado' ? 'red' : null);
+                if (!targetColor) return;
+
+                document.querySelectorAll(`.die.${targetColor}`).forEach((d, idx) => {
+                    d.classList.add(`cracked-${targetColor}`);
+                    d.appendChild(createCrackOverlay(targetColor));
+                    d.style.animationDelay = `${idx * 55}ms`;
+                });
+            }
+
+            function triggerSpecialBattleEffect(kind, delayMs = 0) {
+                if (!kind || !state.battleEffectsEnabled) return;
+                if (specialFxTimer) {
+                    clearTimeout(specialFxTimer);
+                    specialFxTimer = null;
+                }
+                const run = () => {
+                    const banner = document.getElementById('result-banner');
+                    const pill = document.getElementById('result-special-pill');
+                    if (!banner || !pill) return;
+
+                    state.battleFxKind = kind;
+                    saveState();
+
+                    banner.classList.remove('fx-massacre', 'fx-blindado');
+                    pill.className = 'result-special-pill show';
+                    void banner.offsetWidth;
+
+                    if (kind === 'massacre') {
+                        pill.textContent = 'Massacre • 3/3 ATK';
+                        pill.classList.add('massacre');
+                        banner.classList.add('fx-massacre');
+                        document.querySelectorAll('.die.red').forEach((d, idx) => {
+                            d.classList.remove('massacre-die');
+                            void d.offsetWidth;
+                            setTimeout(() => d.classList.add('massacre-die'), idx * 70);
+                        });
+                        applyCrackedDice('massacre');
+                        playSound('massacre');
+                        showToast('MASSACRE! 3 sucessos do ataque');
+                    } else if (kind === 'blindado') {
+                        pill.textContent = 'Blindado • 3/3 DEF';
+                        pill.classList.add('blindado');
+                        banner.classList.add('fx-blindado');
+                        applyCrackedDice('blindado');
+                        playSound('blindado');
+                        showToast('BLINDADO! 3 sucessos da defesa');
+                    }
+                    specialFxTimer = null;
+                };
+                if (delayMs > 0) specialFxTimer = setTimeout(run, delayMs);
+                else run();
+            }
+
+            const prevLossMarkers = {
+                atk: [false, false, false],
+                def: [false, false, false]
+            };
+
             function renderDice() {
                 const rowsContainer = document.getElementById('duel-rows');
                 const banner = document.getElementById('result-banner');
@@ -2855,6 +3272,10 @@
 
                 const lockedResult = state.battleResult;
                 const isUnsortedView = Boolean(state.unsortedView);
+                const nextLossMarkers = {
+                    atk: [false, false, false],
+                    def: [false, false, false]
+                };
 
                 for (let i = 0; i < 3; i++) {
                     const r = state.red[i];
@@ -2889,8 +3310,23 @@
                     const row = document.createElement('div');
                     row.className = 'duel-row';
 
+                    const buildSideLossMarker = (side, show) => {
+                        const wasVisible = Boolean(prevLossMarkers[side][i]);
+                        nextLossMarkers[side][i] = Boolean(show);
+                        const animClass = show ? (wasVisible ? ' fade-cycle' : ' fade-in') : ' empty';
+                        const marker = document.createElement('span');
+                        marker.className = `die-loss-marker ${side}${animClass}`;
+                        marker.setAttribute('aria-hidden', 'true');
+                        if (show) {
+                            marker.innerHTML = SKULL_SVG;
+                            marker.style.animationDelay = `${i * 75}ms`;
+                        }
+                        return marker;
+                    };
+
                     const leftSlot = document.createElement('div');
                     leftSlot.className = 'die-slot';
+                    leftSlot.appendChild(buildSideLossMarker('atk', redOutcome === 'loss'));
                     leftSlot.appendChild(buildDie('red', i, r, redOutcome));
 
                     const badge = document.createElement('div');
@@ -2900,6 +3336,7 @@
                     const rightSlot = document.createElement('div');
                     rightSlot.className = 'die-slot';
                     rightSlot.appendChild(buildDie('yellow', i, y, yellowOutcome));
+                    rightSlot.appendChild(buildSideLossMarker('def', yellowOutcome === 'loss'));
 
                     row.appendChild(leftSlot);
                     row.appendChild(badge);
@@ -2907,15 +3344,34 @@
                     rowsContainer.appendChild(row);
                 }
 
+                const specialPill = document.getElementById('result-special-pill');
                 if (lockedResult && lockedResult.duelsCount > 0) {
                     banner.classList.add('show');
                     summary.innerHTML =
                         buildLossCapsule('atk', 'ATK', lockedResult.atkLoss) +
                         `<div class="capsules-sep" aria-hidden="true">×</div>` +
                         buildLossCapsule('def', 'DEF', lockedResult.defLoss);
+
+                    const specialKind = getSpecialOutcome(lockedResult);
+                    if (specialPill) {
+                        if (specialKind === 'massacre') {
+                            specialPill.textContent = 'Massacre • 3/3 ATK';
+                            specialPill.className = 'result-special-pill show massacre';
+                        } else if (specialKind === 'blindado') {
+                            specialPill.textContent = 'Blindado • 3/3 DEF';
+                            specialPill.className = 'result-special-pill show blindado';
+                        } else {
+                            specialPill.textContent = '';
+                            specialPill.className = 'result-special-pill';
+                        }
+                    }
                 } else {
-                    banner.classList.remove('show');
+                    banner.classList.remove('show', 'fx-massacre', 'fx-blindado');
                     summary.innerHTML = '';
+                    if (specialPill) {
+                        specialPill.textContent = '';
+                        specialPill.className = 'result-special-pill';
+                    }
                 }
 
                 const btnSort = document.getElementById('btn-sort');
@@ -2952,7 +3408,14 @@
                     }
                 }
 
+                prevLossMarkers.atk = [...nextLossMarkers.atk];
+                prevLossMarkers.def = [...nextLossMarkers.def];
                 updateResetButtonState();
+                if (lockedResult && lockedResult.duelsCount > 0 && state.battleFxKind && state.battleEffectsEnabled) {
+                    applyCrackedDice(state.battleFxKind);
+                } else {
+                    applyCrackedDice(null);
+                }
             }
 
             function rollDie(color, index) {
@@ -2962,6 +3425,7 @@
                 state.sorted = false;
                 state.unsortedView = false;
                 state.preSort = null;
+                state.battleFxKind = null;
                 state.battleResult = null;
                 logAction('rollDie', `${color}[${index}]=${rolledVal}`);
                 saveState();
@@ -2979,6 +3443,7 @@
                 state.sorted = false;
                 state.unsortedView = false;
                 state.preSort = null;
+                state.battleFxKind = null;
                 state.battleResult = null;
                 logAction('clearDie', `${color}[${index}]`);
                 playSound('undo');
@@ -3024,11 +3489,15 @@
                 state.yellow = sortedYellow;
                 state.sorted = true;
                 state.unsortedView = false;
+                const isReorderFromUnsorted = Boolean(state.unsortedView);
                 state.battleResult = computeBattleResult(sortedRed, sortedYellow);
                 playSound('sort');
                 logAction('sort');
                 saveState();
                 renderDice();
+                if (!isReorderFromUnsorted) {
+                    triggerSpecialBattleEffect(getSpecialOutcome(state.battleResult), 0);
+                }
             }
 
             function handleRollAll() {
@@ -3060,6 +3529,7 @@
                 state.sorted = true;
                 state.unsortedView = false;
                 state.preSort = null;
+                state.battleFxKind = null;
                 state.battleResult = computeBattleResult(state.red, state.yellow);
                 saveState();
                 logAction('rollAll');
@@ -3071,6 +3541,7 @@
                         animateDie(color, i);
                     }
                 });
+                triggerSpecialBattleEffect(getSpecialOutcome(state.battleResult), 680);
             }
 
             function handleResetDice() {
@@ -3093,6 +3564,10 @@
                 }
 
                 clearResetConfirm();
+                if (specialFxTimer) {
+                    clearTimeout(specialFxTimer);
+                    specialFxTimer = null;
+                }
                 recordBattleSnapshot('reset');
 
                 ['red', 'yellow'].forEach(color => {
@@ -3111,6 +3586,7 @@
                 state.sorted = false;
                 state.unsortedView = false;
                 state.preSort = null;
+                state.battleFxKind = null;
                 state.battleResult = null;
                 saveState();
                 logAction('resetDice');
@@ -3613,6 +4089,25 @@
                     playSound('turn');
                     changelogModal.classList.add('open');
                 });
+                const chkBattleFx = document.getElementById('chk-battle-effects');
+                if (chkBattleFx) {
+                    chkBattleFx.addEventListener('change', () => {
+                        state.battleEffectsEnabled = chkBattleFx.checked;
+                        if (!state.battleEffectsEnabled) {
+                            if (specialFxTimer) {
+                                clearTimeout(specialFxTimer);
+                                specialFxTimer = null;
+                            }
+                            state.battleFxKind = null;
+                            applyCrackedDice(null);
+                        }
+                        saveState();
+                        updateBattleEffectsUI();
+                        showToast(state.battleEffectsEnabled ? 'Efeito de batalha ativado' : 'Efeito de batalha desativado');
+                    });
+                }
+                updateBattleEffectsUI();
+
                 const chkDebug = document.getElementById('chk-debug-log');
                 if (chkDebug) {
                     chkDebug.addEventListener('change', () => {
