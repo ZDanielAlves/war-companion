@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>War Companion - Batalha de Dados e Trocas (v2026.12.28-build0014)</title>
+    <title>War Companion - Batalha de Dados e Trocas (v2026.12.28-build0015)</title>
     <style>
         /* =========================================================
            RESET & VARIÁVEIS DE TEMA (DARK SLATE)
@@ -1071,7 +1071,7 @@
 
         .match-stats {
             display: grid;
-            grid-template-columns: 1fr 1fr auto;
+            grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr) auto;
             gap: 8px;
         }
 
@@ -1423,7 +1423,7 @@
             .duel-badge { min-width: 46px; font-size: 9px; }
             .col-label { font-size: 10px; }
             .capsule-num { font-size: 24px; }
-            .match-stats { grid-template-columns: 1fr 1fr; }
+            .match-stats { grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr); }
             .match-stat-box.turns-box { grid-column: 1 / -1; }
         }
     </style>
@@ -1440,7 +1440,7 @@
                 </div>
                 <div class="brand-text">
                     <h1>War Companion</h1>
-                    <p>Batalha de Dados • Offline • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.28-build0014</button></p>
+                    <p>Batalha de Dados • Offline • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.28-build0015</button></p>
                 </div>
             </div>
             <div class="header-actions">
@@ -1542,7 +1542,7 @@
                     </div>
                     <span class="divider-v"></span>
                     <div class="trade-next">
-                        Próx.: <strong id="next-trade-val">4 ex.</strong>
+                        Próx.: <strong id="next-trade-val">4 exércitos</strong>
                     </div>
                 </div>
 
@@ -1662,8 +1662,12 @@
     <div id="changelog-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="changelog-title">
         <div class="modal-box">
             <h3 id="changelog-title">Notas de Versão</h3>
-            <p style="margin-bottom:6px;">Histórico de alterações do <strong>War Companion</strong> (builds 0007 a 0013).</p>
+            <p style="margin-bottom:6px;">Histórico de alterações do <strong>War Companion</strong> (builds 0007 a 0015).</p>
             <div class="changelog-list">
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0015</strong>
+                    Na div de trocas, substitui "ex." por "exércitos" e adiciona "às" antes do horário. Na div de partida atual, amplia o campo de início para evitar corte dos minutos no celular. Corrige salvamento imediato do histórico de batalhas (<code>saveState()</code> em <code>recordBattleSnapshot</code>) e reforça a vibração com fallback de erro.
+                </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0014</strong>
                     Histórico persistente das últimas batalhas de dados (<code>battleHistory</code>), gravado ao confirmar <strong>Rolar Tudo</strong> ou <strong>Resetar</strong>, com painel expansível e botão para limpar.
@@ -2131,10 +2135,12 @@
 			}
 
 			function vibratePattern(pattern) {
-				if (!state.vibrateEnabled || !supportsVibration()) return;
+				if (!state.vibrateEnabled || !supportsVibration()) return false;
 				try {
-					navigator.vibrate(pattern);
-				} catch (err) {}
+					return Boolean(navigator.vibrate(pattern));
+				} catch (err) {
+					return false;
+				}
 			}
 
 			function vibrateAction(name) {
@@ -2641,6 +2647,7 @@
                 if (state.battleHistory.length > BATTLE_HISTORY_LIMIT) {
                     state.battleHistory.length = BATTLE_HISTORY_LIMIT;
                 }
+                saveState();
                 renderBattleHistory();
             }
 
@@ -2694,19 +2701,19 @@
                 const last = count > 0 ? state.trades[count - 1] : null;
 
                 document.getElementById('trade-count').textContent = `#${count}`;
-                document.getElementById('next-trade-val').textContent = `${nextVal} ex.`;
+                document.getElementById('next-trade-val').textContent = `${nextVal} exércitos`;
                 document.getElementById('btn-trade-undo').disabled = count === 0;
 
                 const lastMetaEl = document.getElementById('trade-last-meta');
                 if (last) {
-                    const timePart = last.time ? ` • ${last.time}` : '';
-                    lastMetaEl.textContent = `(${last.value} ex.${timePart})`;
+                    const timePart = last.time ? ` às ${last.time}` : '';
+                    lastMetaEl.textContent = `(${last.value} exércitos${timePart})`;
                 } else {
                     lastMetaEl.textContent = '';
                 }
 
                 document.getElementById('last-trade-text').textContent = last
-                    ? `Última (#${count}): ${last.value} ex.${last.time ? ' às ' + last.time : ''}`
+                    ? `Última (#${count}): ${last.value} exércitos${last.time ? ' às ' + last.time : ''}`
                     : 'Nenhuma troca registrada';
 
                 const chips = document.getElementById('hist-chips');
@@ -2724,8 +2731,8 @@
                     const t = state.trades[i];
                     const chip = document.createElement('div');
                     chip.className = 'hist-chip';
-                    const timeHtml = t.time ? `<span class="chip-time">(${t.time})</span>` : '';
-                    chip.innerHTML = `<span>#${i + 1}</span>${t.value} ex.${timeHtml}`;
+                    const timeHtml = t.time ? `<span class="chip-time">às ${t.time}</span>` : '';
+                    chip.innerHTML = `<span>#${i + 1}</span>${t.value} exércitos ${timeHtml}`;
                     chips.appendChild(chip);
                 }
             }
