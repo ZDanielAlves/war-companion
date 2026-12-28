@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>War Companion - Batalha de Dados e Trocas (v2026.12.28-build0012)</title>
+    <title>War Companion - Batalha de Dados e Trocas (v2026.12.28-build0014)</title>
     <style>
         /* =========================================================
            RESET & VARIÁVEIS DE TEMA (DARK SLATE)
@@ -731,6 +731,112 @@
             letter-spacing: 0.05em;
         }
 
+        .battle-history-bar {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(51, 65, 85, 0.7);
+        }
+
+        .battle-history-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .battle-history-toggle {
+            appearance: none;
+            -webkit-appearance: none;
+            background: rgba(15, 23, 42, 0.65);
+            color: #cbd5e1;
+            border: 1px solid rgba(51, 65, 85, 0.85);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            touch-action: manipulation;
+        }
+
+        .battle-history-toggle:hover {
+            background: #334155;
+            color: #f8fafc;
+        }
+
+        .battle-history-panel {
+            display: none;
+            margin-top: 8px;
+        }
+
+        .battle-history-panel.open {
+            display: block;
+        }
+
+        .battle-history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 220px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .battle-hist-item {
+            background: rgba(15, 23, 42, 0.82);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 7px 9px;
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .battle-hist-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .battle-hist-src {
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 1px 6px;
+            border-radius: 999px;
+            letter-spacing: 0.04em;
+        }
+
+        .battle-hist-src.roll {
+            background: rgba(79, 70, 229, 0.22);
+            color: #a5b4fc;
+            border: 1px solid rgba(129, 140, 248, 0.35);
+        }
+
+        .battle-hist-src.reset {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fde68a;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .battle-hist-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            color: #e2e8f0;
+            font-weight: 700;
+        }
+
+        .battle-hist-atk { color: #f87171; }
+        .battle-hist-def { color: #facc15; }
+
         /* =========================================================
            CARD COMPACTO: REGISTRO DE TROCAS
            ========================================================= */
@@ -1264,6 +1370,53 @@
             gap: 8px;
         }
 
+        .btn-version-link {
+            appearance: none;
+            -webkit-appearance: none;
+            background: none;
+            border: none;
+            padding: 0;
+            margin: 0;
+            font: inherit;
+            color: #94a3b8;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            text-underline-offset: 2px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .btn-version-link:hover {
+            color: #f8fafc;
+        }
+
+        .changelog-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 55dvh;
+            overflow-y: auto;
+            margin: 10px 0 14px;
+            padding-right: 4px;
+        }
+
+        .changelog-item {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 11px;
+            line-height: 1.45;
+            color: #cbd5e1;
+        }
+
+        .changelog-item strong {
+            color: #38bdf8;
+            display: block;
+            margin-bottom: 2px;
+            font-size: 11px;
+        }
+
         @media (max-width: 360px) {
             .duel-headers { grid-template-columns: 1fr 48px 1fr; gap: 6px; }
             .duel-row { gap: 6px; padding: 6px 8px; }
@@ -1287,7 +1440,7 @@
                 </div>
                 <div class="brand-text">
                     <h1>War Companion</h1>
-                    <p>Batalha de Dados • Offline • v2026.12.28-build0012</p>
+                    <p>Batalha de Dados • Offline • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.28-build0014</button></p>
                 </div>
             </div>
             <div class="header-actions">
@@ -1362,6 +1515,19 @@
                 </div>
                 <div id="result-summary" class="result-capsules"></div>
                 <div class="result-sub">Maior × Maior • Empate favorece a Defesa</div>
+            </div>
+
+            <div class="battle-history-bar">
+                <div class="battle-history-head">
+                    <button id="btn-battle-hist" type="button" class="battle-history-toggle" aria-expanded="false">
+                        <span>Histórico de Batalhas</span>
+                        <span id="battle-hist-count" style="color:#38bdf8;">(0)</span>
+                    </button>
+                    <button id="btn-battle-hist-clear" type="button" class="btn-sm btn-trade-danger" title="Limpar histórico de batalhas" aria-label="Limpar histórico de batalhas" disabled>Limpar</button>
+                </div>
+                <div id="battle-history-panel" class="battle-history-panel">
+                    <div id="battle-history-list" class="battle-history-list"></div>
+                </div>
             </div>
         </section>
 
@@ -1492,12 +1658,58 @@
         </div>
     </div>
 
+    <!-- Modal de changelog (notas de versão) -->
+    <div id="changelog-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="changelog-title">
+        <div class="modal-box">
+            <h3 id="changelog-title">Notas de Versão</h3>
+            <p style="margin-bottom:6px;">Histórico de alterações do <strong>War Companion</strong> (builds 0007 a 0013).</p>
+            <div class="changelog-list">
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0014</strong>
+                    Histórico persistente das últimas batalhas de dados (<code>battleHistory</code>), gravado ao confirmar <strong>Rolar Tudo</strong> ou <strong>Resetar</strong>, com painel expansível e botão para limpar.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0013</strong>
+                    Adiciona este modal de notas de versão acessível ao tocar no número da build no cabeçalho.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0012</strong>
+                    Motor de vibração tátil via Vibration API (<code>#btn-vibrate</code>), padrões por ação sincronizados em <code>playSound</code> e persistência de <code>vibrateEnabled</code>.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0011</strong>
+                    Motor de áudio offline via Web Audio API (<code>#btn-sound</code>) com persistência de <code>soundEnabled</code> no <code>localStorage</code>.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0010</strong>
+                    Padronização de espaçamento e padding no <code>#btn-reset</code> (inclusive em estado de confirmação).
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0009</strong>
+                    Ajustes pontuais de layout e estilo visual.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0008</strong>
+                    Refinamento em <code>renderDiePipsOnly</code> com proteção para elemento ou valor nulo.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0007</strong>
+                    Base inicial da série atual.
+                </div>
+            </div>
+            <div class="modal-actions" style="grid-template-columns: 1fr;">
+                <button id="changelog-close" type="button" class="btn btn-secondary" style="padding:10px;font-size:13px;">Fechar</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         (() => {
             'use strict';
 
             const STORAGE_KEY = 'war_companion_v2';
             const DOUBLE_TAP_MS = 400;
+            const BATTLE_HISTORY_LIMIT = 20;
 
             // Posições exatas (linha, coluna) no grid 3x3 para os pontinhos de 1 a 6
             const PIP_COORDS = {
@@ -1642,6 +1854,7 @@
                     red: [null, null, null],
                     yellow: [null, null, null],
                     trades: [],
+                    battleHistory: [],
                     sorted: false,
                     soundEnabled: true,
 					vibrateEnabled: true,
@@ -1693,7 +1906,8 @@
 
                     const soundEnabled = typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true;
                     const vibrateEnabled = typeof parsed.vibrateEnabled === 'boolean' ? parsed.vibrateEnabled : true;
-					return { red, yellow, trades, sorted, soundEnabled, vibrateEnabled, match };
+                    const battleHistory = normalizeBattleHistory(parsed.battleHistory);
+					return { red, yellow, trades, battleHistory, sorted, soundEnabled, vibrateEnabled, match };
                 } catch (err) {
                     return defaultState();
                 }
@@ -2313,6 +2527,7 @@
                 }
 
                 clearRollAllConfirm();
+                recordBattleSnapshot('roll_all');
 
                 const newRed = [rollDieFair(), rollDieFair(), rollDieFair()];
                 const newYellow = [rollDieFair(), rollDieFair(), rollDieFair()];
@@ -2352,6 +2567,7 @@
                 }
 
                 clearResetConfirm();
+                recordBattleSnapshot('reset');
 
                 ['red', 'yellow'].forEach(color => {
                     for (let i = 0; i < 3; i++) {
@@ -2369,6 +2585,107 @@
                 state.sorted = false;
                 saveState();
                 renderDice();
+            }
+
+            function normalizeBattleHistory(raw) {
+                if (!Array.isArray(raw)) return [];
+                return raw
+                    .filter(item => item && typeof item === 'object')
+                    .slice(0, BATTLE_HISTORY_LIMIT)
+                    .map(item => ({
+                        source: item.source === 'reset' ? 'reset' : 'roll_all',
+                        time: typeof item.time === 'string' ? item.time : '',
+                        red: Array.isArray(item.red) ? item.red.filter(isValidDieValue).slice(0, 3) : [],
+                        yellow: Array.isArray(item.yellow) ? item.yellow.filter(isValidDieValue).slice(0, 3) : [],
+                        atkLoss: Number.isInteger(item.atkLoss) && item.atkLoss >= 0 ? item.atkLoss : 0,
+                        defLoss: Number.isInteger(item.defLoss) && item.defLoss >= 0 ? item.defLoss : 0,
+                        duels: Number.isInteger(item.duels) && item.duels >= 0 ? item.duels : 0,
+                        sorted: Boolean(item.sorted)
+                    }));
+            }
+
+            function computeBattleLosses(redArr, yellowArr) {
+                const rSorted = sortDescNullsLast(redArr);
+                const ySorted = sortDescNullsLast(yellowArr);
+                let atkLoss = 0;
+                let defLoss = 0;
+                let duels = 0;
+                for (let i = 0; i < 3; i++) {
+                    if (rSorted[i] !== null && ySorted[i] !== null) {
+                        duels++;
+                        if (rSorted[i] > ySorted[i]) defLoss++;
+                        else atkLoss++;
+                    }
+                }
+                return { atkLoss, defLoss, duels };
+            }
+
+            function recordBattleSnapshot(source) {
+                const hasAny = [...state.red, ...state.yellow].some(v => v !== null);
+                if (!hasAny) return;
+
+                const { atkLoss, defLoss, duels } = computeBattleLosses(state.red, state.yellow);
+                const entry = {
+                    source,
+                    time: formatTimeHHMM(Date.now()),
+                    red: [...state.red],
+                    yellow: [...state.yellow],
+                    atkLoss,
+                    defLoss,
+                    duels,
+                    sorted: Boolean(state.sorted)
+                };
+
+                if (!Array.isArray(state.battleHistory)) state.battleHistory = [];
+                state.battleHistory.unshift(entry);
+                if (state.battleHistory.length > BATTLE_HISTORY_LIMIT) {
+                    state.battleHistory.length = BATTLE_HISTORY_LIMIT;
+                }
+                renderBattleHistory();
+            }
+
+            function formatDiceGroup(arr) {
+                const vals = arr.filter(v => v !== null);
+                return vals.length ? vals.join('·') : '—';
+            }
+
+            function renderBattleHistory() {
+                const listEl = document.getElementById('battle-history-list');
+                const countEl = document.getElementById('battle-hist-count');
+                const clearBtn = document.getElementById('btn-battle-hist-clear');
+                if (!listEl || !countEl || !clearBtn) return;
+
+                const items = Array.isArray(state.battleHistory) ? state.battleHistory : [];
+                countEl.textContent = `(${items.length})`;
+                clearBtn.disabled = items.length === 0;
+
+                if (items.length === 0) {
+                    listEl.innerHTML = '<div class="hist-empty">Nenhuma batalha salva ainda (gravado ao confirmar Rolar Tudo ou Resetar).</div>';
+                    return;
+                }
+
+                listEl.innerHTML = items.map((item, idx) => {
+                    const isReset = item.source === 'reset';
+                    const badgeClass = isReset ? 'reset' : 'roll';
+                    const badgeLabel = isReset ? 'Reset' : 'Rolar Tudo';
+                    const timeStr = item.time ? ` • ${item.time}` : '';
+                    const lossText = item.duels > 0
+                        ? `ATK -${item.atkLoss} / DEF -${item.defLoss}`
+                        : 'Sem duelo completo';
+
+                    return `
+                        <div class="battle-hist-item">
+                            <div class="battle-hist-top">
+                                <span>#${items.length - idx}${timeStr}</span>
+                                <span class="battle-hist-src ${badgeClass}">${badgeLabel}</span>
+                            </div>
+                            <div class="battle-hist-main">
+                                <span><span class="battle-hist-atk">ATK [${formatDiceGroup(item.red)}]</span> vs <span class="battle-hist-def">DEF [${formatDiceGroup(item.yellow)}]</span></span>
+                                <span>${lossText}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
             }
 
             function renderTrades() {
@@ -2635,6 +2952,29 @@
                 document.getElementById('trade-history-panel').classList.toggle('open');
             });
 
+            const btnBattleHist = document.getElementById('btn-battle-hist');
+            if (btnBattleHist) {
+                btnBattleHist.addEventListener('click', () => {
+                    clearAllConfirms();
+                    const panel = document.getElementById('battle-history-panel');
+                    const isOpen = panel.classList.toggle('open');
+                    btnBattleHist.setAttribute('aria-expanded', String(isOpen));
+                });
+            }
+
+            const btnBattleHistClear = document.getElementById('btn-battle-hist-clear');
+            if (btnBattleHistClear) {
+                btnBattleHistClear.addEventListener('click', () => {
+                    clearAllConfirms();
+                    if (!state.battleHistory || state.battleHistory.length === 0) return;
+                    playSound('clear');
+                    state.battleHistory = [];
+                    saveState();
+                    renderBattleHistory();
+                    showToast('Histórico de batalhas limpo');
+                });
+            }
+
             // Listeners da partida atual e turnos
             document.getElementById('btn-match-start').addEventListener('click', handleMatchStart);
             document.getElementById('btn-match-pause').addEventListener('click', handleMatchPause);
@@ -2681,6 +3021,23 @@
             auditModal.addEventListener('click', (e) => {
                 if (e.target === auditModal) auditModal.classList.remove('open');
             });
+
+            // Modal de changelog (notas de versão)
+            const changelogModal = document.getElementById('changelog-modal');
+            const btnChangelog = document.getElementById('btn-changelog');
+            if (btnChangelog && changelogModal) {
+                btnChangelog.addEventListener('click', () => {
+                    clearAllConfirms();
+                    playSound('turn');
+                    changelogModal.classList.add('open');
+                });
+                document.getElementById('changelog-close').addEventListener('click', () => {
+                    changelogModal.classList.remove('open');
+                });
+                changelogModal.addEventListener('click', (e) => {
+                    if (e.target === changelogModal) changelogModal.classList.remove('open');
+                });
+            }
 
             // Tela Cheia com fallback webkit
             const btnFullscreen = document.getElementById('btn-fullscreen');
@@ -2738,6 +3095,7 @@
 
             // Inicialização
             renderDice();
+            renderBattleHistory();
             renderTrades();
             renderMatch();
         })();
