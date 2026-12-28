@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>War Companion - Batalha de Dados e Trocas (v2026.12.28-build0006)</title>
+    <title>War Companion - Batalha de Dados e Trocas (v2026.12.28-build0012)</title>
     <style>
         /* =========================================================
            RESET & VARIÁVEIS DE TEMA (DARK SLATE)
@@ -169,6 +169,28 @@
         .btn-fullscreen:active {
             transform: scale(0.94);
         }
+
+        .btn-sound.muted {
+            color: #64748b;
+            opacity: 0.72;
+        }
+
+        .btn-sound.active {
+            color: #4ade80;
+            border-color: rgba(34, 197, 94, 0.35);
+            background: rgba(20, 83, 45, 0.25);
+        }
+		
+		.btn-vibrate.muted {
+			color: #64748b;
+			opacity: 0.72;
+		}
+
+		.btn-vibrate.active {
+			color: #38bdf8;
+			border-color: rgba(56, 189, 248, 0.35);
+			background: rgba(12, 74, 110, 0.28);
+		}
 
         /* =========================================================
            CARD PRINCIPAL: BATALHA DE DADOS
@@ -363,16 +385,19 @@
             color: rgba(15, 23, 42, 0.9);
         }
 
-        /* Animação rápida de giro (280ms) */
-        @keyframes dieSpin {
-            0%   { transform: rotate(0deg) scale(1); }
-            30%  { transform: rotate(-16deg) scale(0.88); }
-            65%  { transform: rotate(16deg) scale(1.06); }
-            100% { transform: rotate(0deg) scale(1); }
+        /* Animação tátil e nítida de rolagem (700ms) */
+        @keyframes dieTumble {
+            0%   { transform: translateY(0) rotate(0deg) scale(1); filter: brightness(1); }
+            20%  { transform: translateY(-12px) rotate(-180deg) scale(0.86); filter: brightness(1.32); }
+            48%  { transform: translateY(-10px) rotate(-330deg) scale(1.06); filter: brightness(1.35); }
+            72%  { transform: translateY(2px) rotate(-360deg) scale(0.96); filter: brightness(1.1); }
+            88%  { transform: translateY(-2px) rotate(-360deg) scale(1.02); filter: brightness(1.04); }
+            100% { transform: translateY(0) rotate(-360deg) scale(1); filter: brightness(1); }
         }
 
         .die.rolling {
-            animation: dieSpin 0.28s ease-out;
+            animation: dieTumble 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 5;
         }
 
         /* Animação sutil de recusa ao toque acidental */
@@ -422,8 +447,17 @@
         /* Botões principais dos dados */
         .dice-actions {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr 56px;
             gap: 10px;
+            align-items: stretch;
+        }
+
+        .dice-actions #btn-reset {
+            padding: 13px 0;
+        }
+
+        .dice-actions #btn-reset.btn-confirm-reset {
+            padding: 13px 0;
         }
 
         .btn {
@@ -501,21 +535,19 @@
             background: rgba(217, 119, 6, 0.35);
         }
 
-        /* Banner de resultado (ABAIXO dos botões, espaço reservado fixo) */
+        /* =========================================================
+           BANNER DE RESULTADO COM CÁPSULAS E ÍCONES INTUITIVOS
+           ========================================================= */
         .result-banner {
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 54px;
+            gap: 10px;
+            min-height: 128px;
             margin-top: 12px;
-            padding: 10px 12px;
-            border-radius: 12px;
+            padding: 12px;
+            border-radius: 16px;
             background: rgba(15, 23, 42, 0.85);
             border: 1px solid #334155;
-            text-align: center;
-            font-size: 14px;
-            font-weight: 800;
             opacity: 0;
             visibility: hidden;
             transition: opacity 0.2s ease, visibility 0.2s ease;
@@ -526,12 +558,172 @@
             visibility: visible;
         }
 
-        .result-banner .atk-txt { color: #f87171; }
-        .result-banner .def-txt { color: #facc15; }
-        .result-banner .sep { color: #475569; margin: 0 8px; }
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .result-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #cbd5e1;
+        }
+
+        .result-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: #64748b;
+        }
+
+        .result-capsules {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .loss-capsule {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 8px;
+            border-radius: 16px;
+            border: 1.5px solid transparent;
+            text-align: center;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .loss-capsule.atk {
+            background: rgba(127, 29, 29, 0.34);
+            border-color: rgba(248, 113, 113, 0.55);
+            color: #f87171;
+        }
+
+        .loss-capsule.def {
+            background: rgba(133, 77, 14, 0.28);
+            border-color: rgba(250, 204, 21, 0.55);
+            color: #facc15;
+        }
+
+        .loss-capsule.zero {
+            opacity: 0.45;
+        }
+
+        .capsule-tag {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            padding: 2px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
+        .loss-capsule.atk .capsule-tag {
+            background: rgba(239, 68, 68, 0.16);
+            color: #fca5a5;
+            border: 1px solid rgba(248, 113, 113, 0.35);
+        }
+
+        .loss-capsule.def .capsule-tag {
+            background: rgba(234, 179, 8, 0.16);
+            color: #fde047;
+            border: 1px solid rgba(250, 204, 21, 0.35);
+        }
+
+        .capsule-main {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            line-height: 1;
+        }
+
+        .capsule-skull {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .capsule-num {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .capsule-tokens {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 20px;
+        }
+
+        .soldier-token {
+            position: relative;
+            width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.88;
+        }
+
+        .soldier-token .x-mark {
+            position: absolute;
+            right: -3px;
+            bottom: -2px;
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .no-loss-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .capsules-sep {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .capsules-sep::before,
+        .capsules-sep::after {
+            content: '';
+            width: 1px;
+            height: 18px;
+            background: rgba(51, 65, 85, 0.9);
+        }
 
         .result-sub {
-            margin-top: 3px;
+            text-align: center;
             font-size: 10px;
             font-weight: 600;
             color: var(--muted);
@@ -1077,6 +1269,7 @@
             .duel-row { gap: 6px; padding: 6px 8px; }
             .duel-badge { min-width: 46px; font-size: 9px; }
             .col-label { font-size: 10px; }
+            .capsule-num { font-size: 24px; }
             .match-stats { grid-template-columns: 1fr 1fr; }
             .match-stat-box.turns-box { grid-column: 1 / -1; }
         }
@@ -1094,11 +1287,13 @@
                 </div>
                 <div class="brand-text">
                     <h1>War Companion</h1>
-                    <p>Batalha de Dados • Offline • v2026.12.28-build0006</p>
+                    <p>Batalha de Dados • Offline • v2026.12.28-build0012</p>
                 </div>
             </div>
             <div class="header-actions">
                 <span id="save-pill" class="save-pill">Salvo ✓</span>
+                <button id="btn-sound" type="button" class="btn-fullscreen btn-sound active" title="Silenciar sons" aria-label="Silenciar sons" aria-pressed="true"></button>
+				<button id="btn-vibrate" type="button" class="btn-fullscreen btn-vibrate active" title="Desativar vibração" aria-label="Desativar vibração" aria-pressed="true"></button>
                 <button id="btn-fullscreen" type="button" class="btn-fullscreen" title="Tela cheia" aria-label="Tela cheia">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
@@ -1150,17 +1345,22 @@
                     </svg>
                     Ordenar
                 </button>
-                <button id="btn-reset" type="button" class="btn btn-secondary">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <button id="btn-reset" type="button" class="btn btn-secondary" title="Resetar dados" aria-label="Resetar dados">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/>
                     </svg>
-                    Resetar
                 </button>
             </div>
 
-            <!-- Banner de resultado com espaço fixo reservado -->
+            <!-- Banner de resultado com cápsulas espelhadas e ícones intuitivos -->
             <div id="result-banner" class="result-banner" aria-live="polite">
-                <div id="result-summary"></div>
+                <div class="result-header">
+                    <span class="result-title">
+                        <span class="result-dot" aria-hidden="true"></span>
+                        Resultado da Batalha
+                    </span>
+                </div>
+                <div id="result-summary" class="result-capsules"></div>
                 <div class="result-sub">Maior × Maior • Empate favorece a Defesa</div>
             </div>
         </section>
@@ -1309,7 +1509,6 @@
                 6: [[1, 1], [1, 3], [2, 1], [2, 3], [3, 1], [3, 3]]
             };
 
-            const rollTimers = { red: [null, null, null], yellow: [null, null, null] };
             const shakeTimers = { red: [null, null, null], yellow: [null, null, null] };
             const lastTapTime = { red: [0, 0, 0], yellow: [0, 0, 0] };
 
@@ -1341,17 +1540,15 @@
             `;
 
             const RESET_DEFAULT_HTML = `
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/>
                 </svg>
-                Resetar
             `;
 
             const RESET_CONFIRM_HTML = `
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
                 </svg>
-                Confirmar?
             `;
 
             const FS_EXPAND_SVG = `
@@ -1363,6 +1560,20 @@
             const FS_COMPRESS_SVG = `
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 14h6v6m10-10h-6V4m0 6 7-7M3 21l7-7"/>
+                </svg>
+            `;
+
+            const SKULL_SVG = `
+                <svg class="capsule-skull" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2C7.58 2 4 5.36 4 9.5c0 2.38 1.19 4.47 3 5.74V18a1 1 0 0 0 1 1h2v-2h1.5v2h1v-2H14v2h2a1 1 0 0 0 1-1v-2.76c1.81-1.27 3-3.36 3-5.74C20 5.36 16.42 2 12 2zm-3 9.5A1.5 1.5 0 1 1 9 8.5a1.5 1.5 0 0 1 0 3zm6 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/>
+                </svg>
+            `;
+
+            const SOLDIER_ICON_SVG = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 3a4 4 0 0 0-4 4v1h8V7a4 4 0 0 0-4-4z"/>
+                    <circle cx="12" cy="10.2" r="2.6"/>
+                    <path d="M6.5 20.5a5.5 5.5 0 0 1 11 0v.5h-11v-.5z"/>
                 </svg>
             `;
 
@@ -1390,10 +1601,6 @@
                 return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
             }
 
-            /**
-             * PRNG criptograficamente justo para dado de 6 faces (1..6).
-             * Usa rejection sampling para eliminar qualquer viés de módulo.
-             */
             function rollDieFair() {
                 if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
                     const arr = new Uint32Array(1);
@@ -1422,7 +1629,7 @@
 
             function defaultMatch() {
                 return {
-                    status: 'idle', // 'idle' | 'running' | 'paused' | 'ended'
+                    status: 'idle',
                     startedAt: null,
                     elapsedMs: 0,
                     lastResumedAt: null,
@@ -1434,8 +1641,10 @@
                 return {
                     red: [null, null, null],
                     yellow: [null, null, null],
-                    trades: [], // [{ value: number, time: string }]
+                    trades: [],
                     sorted: false,
+                    soundEnabled: true,
+					vibrateEnabled: true,
                     match: defaultMatch()
                 };
             }
@@ -1482,13 +1691,271 @@
                         turns: Number.isInteger(rawMatch.turns) && rawMatch.turns >= 0 ? rawMatch.turns : 0
                     };
 
-                    return { red, yellow, trades, sorted, match };
+                    const soundEnabled = typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true;
+                    const vibrateEnabled = typeof parsed.vibrateEnabled === 'boolean' ? parsed.vibrateEnabled : true;
+					return { red, yellow, trades, sorted, soundEnabled, vibrateEnabled, match };
                 } catch (err) {
                     return defaultState();
                 }
             }
 
             let state = loadState();
+
+            // =========================================================
+            // MOTOR DE ÁUDIO OFFLINE (WEB AUDIO API)
+            // =========================================================
+            const SOUND_ON_SVG = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+            `;
+
+            const SOUND_OFF_SVG = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <line x1="23" y1="9" x2="17" y2="15"/>
+                    <line x1="17" y1="9" x2="23" y2="15"/>
+                </svg>
+            `;
+
+            let audioCtx = null;
+
+            function getAudioCtx() {
+                if (!state.soundEnabled) return null;
+                try {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return null;
+                    if (!audioCtx) audioCtx = new Ctx();
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(() => {});
+                    }
+                    return audioCtx;
+                } catch (err) {
+                    return null;
+                }
+            }
+
+            function playTone(freqStart, freqEnd, duration, type = 'sine', gainPeak = 0.08, delay = 0) {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                try {
+                    const now = ctx.currentTime + delay;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freqStart, now);
+                    if (freqEnd && freqEnd !== freqStart) {
+                        osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+                    }
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.008);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.01);
+                } catch (err) {}
+            }
+
+            function playNoiseBurst(filterFreq = 1800, duration = 0.04, gainPeak = 0.09, delay = 0, q = 1.8) {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                try {
+                    const now = ctx.currentTime + delay;
+                    const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
+                    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = Math.random() * 2 - 1;
+                    }
+                    const noise = ctx.createBufferSource();
+                    noise.buffer = buffer;
+
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(filterFreq, now);
+                    filter.Q.setValueAtTime(q, now);
+
+                    const gain = ctx.createGain();
+                    gain.gain.setValueAtTime(gainPeak, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    noise.start(now);
+                    noise.stop(now + duration + 0.01);
+                } catch (err) {}
+            }
+
+            function playSound(name) {
+				vibrateAction(name);
+				if (!state.soundEnabled) return;
+                switch (name) {
+                    case 'die': {
+                        const jitter = 0.94 + Math.random() * 0.12;
+                        playNoiseBurst(1600 * jitter, 0.042, 0.11, 0, 1.9);
+                        playTone(220 * jitter, 110 * jitter, 0.04, 'triangle', 0.045, 0);
+                        break;
+                    }
+                    case 'rollAll': {
+                        const delays = [0, 0.065, 0.13, 0.21, 0.29];
+                        delays.forEach((d, idx) => {
+                            const f = 1400 + idx * 140 + Math.random() * 180;
+                            playNoiseBurst(f, 0.036, 0.085, d, 2.0);
+                        });
+                        playTone(150, 72, 0.09, 'triangle', 0.08, 0.34);
+                        break;
+                    }
+                    case 'sort':
+                        playTone(320, 680, 0.075, 'sine', 0.055, 0);
+                        playTone(760, 760, 0.035, 'triangle', 0.05, 0.07);
+                        break;
+                    case 'lock':
+                        playTone(150, 95, 0.055, 'triangle', 0.07, 0);
+                        break;
+                    case 'warn':
+                        playTone(440, 400, 0.06, 'sine', 0.055, 0);
+                        break;
+                    case 'reset':
+                        playTone(420, 180, 0.12, 'sine', 0.06, 0);
+                        break;
+                    case 'tradeAdd':
+                        playTone(523.25, 523.25, 0.065, 'sine', 0.06, 0);
+                        playTone(659.25, 659.25, 0.095, 'sine', 0.07, 0.06);
+                        break;
+                    case 'undo':
+                        playTone(420, 260, 0.07, 'sine', 0.055, 0);
+                        break;
+                    case 'clear':
+                        playTone(240, 110, 0.13, 'triangle', 0.07, 0);
+                        break;
+                    case 'turn':
+                        playTone(720, 560, 0.038, 'triangle', 0.05, 0);
+                        break;
+                    case 'matchStart':
+                        playTone(440, 587.33, 0.08, 'sine', 0.06, 0);
+                        break;
+                    case 'matchPause':
+                        playTone(440, 329.63, 0.08, 'sine', 0.055, 0);
+                        break;
+                    case 'matchEnd':
+                        playTone(329.63, 329.63, 0.08, 'triangle', 0.055, 0);
+                        playTone(220, 196, 0.15, 'triangle', 0.065, 0.085);
+                        break;
+                    case 'audit':
+                        playTone(587.33, 587.33, 0.06, 'sine', 0.045, 0);
+                        playTone(880, 880, 0.09, 'sine', 0.045, 0.055);
+                        break;
+                }
+            }
+
+            function updateSoundButton() {
+                const btn = document.getElementById('btn-sound');
+                if (!btn) return;
+                const on = Boolean(state.soundEnabled);
+                btn.innerHTML = on ? SOUND_ON_SVG : SOUND_OFF_SVG;
+                btn.classList.toggle('active', on);
+                btn.classList.toggle('muted', !on);
+                btn.setAttribute('aria-pressed', String(on));
+                const label = on ? 'Silenciar sons' : 'Ativar sons';
+                btn.title = label;
+                btn.setAttribute('aria-label', label);
+            }
+
+            function toggleSound() {
+                state.soundEnabled = !state.soundEnabled;
+                saveState();
+                updateSoundButton();
+                if (state.soundEnabled) {
+                    playSound('turn');
+                    showToast('Sons ativados');
+                } else {
+                    showToast('Sons silenciados');
+                }
+            }
+			
+			// =========================================================
+			// MOTOR DE VIBRAÇÃO TÁTIL (VIBRATION API - ANDROID/COMPATÍVEIS)
+			// =========================================================
+			const VIBRATE_ON_SVG = `
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+					<rect x="7" y="4" width="10" height="16" rx="2"/>
+					<path d="M3 8v8M21 8v8"/>
+				</svg>
+			`;
+
+			const VIBRATE_OFF_SVG = `
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+					<rect x="7" y="4" width="10" height="16" rx="2"/>
+					<line x1="2" y1="2" x2="22" y2="22"/>
+				</svg>
+			`;
+
+			const VIBRATE_PATTERNS = {
+				die: 18,
+				rollAll: [20, 30, 20, 30, 45],
+				sort: [15, 25, 15],
+				lock: [35, 35, 35],
+				warn: 25,
+				reset: 60,
+				tradeAdd: [20, 40, 30],
+				undo: 15,
+				clear: 70,
+				turn: 15,
+				matchStart: [18, 25, 18],
+				matchPause: 25,
+				matchEnd: [45, 40, 65],
+				audit: [12, 20, 12]
+			};
+
+			function supportsVibration() {
+				return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+			}
+
+			function vibratePattern(pattern) {
+				if (!state.vibrateEnabled || !supportsVibration()) return;
+				try {
+					navigator.vibrate(pattern);
+				} catch (err) {}
+			}
+
+			function vibrateAction(name) {
+				if (!state.vibrateEnabled) return;
+				const pattern = VIBRATE_PATTERNS[name];
+				if (pattern !== undefined) vibratePattern(pattern);
+			}
+
+			function updateVibrateButton() {
+				const btn = document.getElementById('btn-vibrate');
+				if (!btn) return;
+				const on = Boolean(state.vibrateEnabled);
+				btn.innerHTML = on ? VIBRATE_ON_SVG : VIBRATE_OFF_SVG;
+				btn.classList.toggle('active', on);
+				btn.classList.toggle('muted', !on);
+				btn.setAttribute('aria-pressed', String(on));
+				const label = on ? 'Desativar vibração' : 'Ativar vibração';
+				btn.title = label;
+				btn.setAttribute('aria-label', label);
+			}
+
+			function toggleVibrate() {
+				state.vibrateEnabled = !state.vibrateEnabled;
+				saveState();
+				updateVibrateButton();
+				if (state.vibrateEnabled) {
+					vibratePattern([18, 25, 18]);
+					showToast(supportsVibration() ? 'Vibração ativada' : 'Vibração ativada (sem suporte neste aparelho)');
+				} else {
+					if (supportsVibration()) {
+						try { navigator.vibrate(0); } catch (err) {}
+					}
+					showToast('Vibração desativada');
+				}
+			}
 
             function saveState() {
                 try {
@@ -1581,41 +2048,73 @@
                 }, 260);
             }
 
+            function renderDiePipsOnly(el, color, value) {
+                if (!el || value === null) return;
+                el.innerHTML = '';
+                const coords = PIP_COORDS[value] || [];
+                for (let i = 0; i < coords.length; i++) {
+                    const [row, col] = coords[i];
+                    const pip = document.createElement('span');
+                    pip.className = 'pip';
+                    pip.style.gridRow = String(row);
+                    pip.style.gridColumn = String(col);
+                    el.appendChild(pip);
+                }
+                const lockIcon = document.createElement('span');
+                lockIcon.className = 'die-lock-icon';
+                lockIcon.setAttribute('aria-hidden', 'true');
+                lockIcon.innerHTML = `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+                el.appendChild(lockIcon);
+            }
+
             function animateDie(color, index) {
                 const selector = `.die[data-color="${color}"][data-index="${index}"]`;
                 const el = document.querySelector(selector);
                 if (!el) return;
 
-                if (rollTimers[color][index]) clearTimeout(rollTimers[color][index]);
                 el.classList.remove('rolling');
                 void el.offsetWidth;
                 el.classList.add('rolling');
 
-                rollTimers[color][index] = setTimeout(() => {
+                const finalVal = state[color][index];
+                let ticks = 0;
+                const shuffleInterval = setInterval(() => {
                     const current = document.querySelector(selector);
-                    if (current) current.classList.remove('rolling');
-                    rollTimers[color][index] = null;
-                }, 280);
+                    if (!current || ticks >= 4) {
+                        clearInterval(shuffleInterval);
+                        if (current) renderDiePipsOnly(current, color, finalVal);
+                        return;
+                    }
+                    const fakeVal = Math.floor(Math.random() * 6) + 1;
+                    renderDiePipsOnly(current, color, fakeVal);
+                    ticks++;
+                }, 70);
+
+                setTimeout(() => {
+                    const current = document.querySelector(selector);
+                    if (current) {
+                        renderDiePipsOnly(current, color, finalVal);
+                        current.classList.remove('rolling');
+                    }
+                }, 700);
             }
 
             function handleDieTap(color, index) {
                 clearAllConfirms();
                 const value = state[color][index];
 
-                // Dado vazio (cinza): gira no primeiro toque
                 if (value === null) {
                     rollDie(color, index);
                     return;
                 }
 
-                // Batalha já ordenada: bloqueio total até resetar
                 if (state.sorted) {
+                    playSound('lock');
                     triggerLockShake(color, index);
                     showToast('Batalha travada — resete para rolar novamente');
                     return;
                 }
 
-                // Dado já rolado: exige duplo toque rápido para re-rolar
                 const now = Date.now();
                 const delta = now - lastTapTime[color][index];
                 if (delta > 0 && delta <= DOUBLE_TAP_MS) {
@@ -1623,6 +2122,7 @@
                     rollDie(color, index);
                 } else {
                     lastTapTime[color][index] = now;
+                    playSound('lock');
                     triggerLockShake(color, index);
                     showToast('Toque 2x para re-rolar');
                 }
@@ -1665,6 +2165,31 @@
 
                 btn.addEventListener('click', () => handleDieTap(color, index));
                 return btn;
+            }
+
+            function buildLossCapsule(side, label, losses) {
+                const ariaSide = side === 'atk' ? 'Ataque' : 'Defesa';
+                const numText = losses > 0 ? `-${losses}` : '0';
+
+                let tokensHtml = '';
+                if (losses > 0) {
+                    for (let i = 0; i < losses; i++) {
+                        tokensHtml += `<span class="soldier-token" aria-hidden="true">${SOLDIER_ICON_SVG}<span class="x-mark">×</span></span>`;
+                    }
+                } else {
+                    tokensHtml = `<span class="no-loss-label">Sem perdas</span>`;
+                }
+
+                return `
+                    <div class="loss-capsule ${side}${losses === 0 ? ' zero' : ''}" aria-label="${ariaSide} perdeu ${losses} exército${losses === 1 ? '' : 's'}">
+                        <span class="capsule-tag">${label}</span>
+                        <div class="capsule-main">
+                            ${SKULL_SVG}
+                            <span class="capsule-num">${numText}</span>
+                        </div>
+                        <div class="capsule-tokens">${tokensHtml}</div>
+                    </div>
+                `;
             }
 
             function renderDice() {
@@ -1728,18 +2253,19 @@
                 if (duels > 0) {
                     banner.classList.add('show');
                     summary.innerHTML =
-                        `<span class="atk-txt">Ataque perdeu ${defWins}</span>` +
-                        `<span class="sep">•</span>` +
-                        `<span class="def-txt">Defesa perdeu ${atkWins}</span>`;
+                        buildLossCapsule('atk', 'ATK', defWins) +
+                        `<div class="capsules-sep" aria-hidden="true">×</div>` +
+                        buildLossCapsule('def', 'DEF', atkWins);
                 } else {
                     banner.classList.remove('show');
-                    summary.textContent = '';
+                    summary.innerHTML = '';
                 }
 
                 updateResetButtonState();
             }
 
             function rollDie(color, index) {
+                playSound('die');
                 state[color][index] = rollDieFair();
                 state.sorted = false;
                 saveState();
@@ -1764,6 +2290,7 @@
                 state.red = sortDescNullsLast(state.red);
                 state.yellow = sortDescNullsLast(state.yellow);
                 state.sorted = true;
+                playSound('sort');
                 saveState();
                 renderDice();
             }
@@ -1773,6 +2300,7 @@
                 clearMatchEndConfirm();
 
                 if (!isRollAllConfirming) {
+                    playSound('warn');
                     isRollAllConfirming = true;
                     const btn = document.getElementById('btn-roll-all');
                     btn.classList.add('btn-confirm-reset');
@@ -1789,6 +2317,7 @@
                 const newRed = [rollDieFair(), rollDieFair(), rollDieFair()];
                 const newYellow = [rollDieFair(), rollDieFair(), rollDieFair()];
 
+                playSound('rollAll');
                 state.red = sortDescNullsLast(newRed);
                 state.yellow = sortDescNullsLast(newYellow);
                 state.sorted = true;
@@ -1810,6 +2339,7 @@
                 if (!anyActive) return;
 
                 if (!isResetConfirming) {
+                    playSound('warn');
                     isResetConfirming = true;
                     const btn = document.getElementById('btn-reset');
                     btn.classList.add('btn-confirm-reset');
@@ -1825,10 +2355,6 @@
 
                 ['red', 'yellow'].forEach(color => {
                     for (let i = 0; i < 3; i++) {
-                        if (rollTimers[color][i]) {
-                            clearTimeout(rollTimers[color][i]);
-                            rollTimers[color][i] = null;
-                        }
                         if (shakeTimers[color][i]) {
                             clearTimeout(shakeTimers[color][i]);
                             shakeTimers[color][i] = null;
@@ -1837,6 +2363,7 @@
                     }
                 });
 
+                playSound('reset');
                 state.red = [null, null, null];
                 state.yellow = [null, null, null];
                 state.sorted = false;
@@ -1886,9 +2413,6 @@
                 }
             }
 
-            // =========================================================
-            // INFORMAÇÕES DA PARTIDA ATUAL & TURNOS
-            // =========================================================
             function getMatchElapsedMs() {
                 const m = state.match;
                 if (m.status === 'running' && m.lastResumedAt !== null) {
@@ -1950,7 +2474,6 @@
                     btnPause.disabled = true;
                     btnEnd.disabled = false;
                 } else {
-                    // idle ou ended
                     btnStart.textContent = 'Iniciar';
                     btnStart.disabled = false;
                     btnPause.disabled = true;
@@ -1978,6 +2501,7 @@
                     m.turns = 0;
                     showToast('Partida iniciada!');
                 }
+                playSound('matchStart');
                 saveState();
                 renderMatch();
             }
@@ -1990,6 +2514,7 @@
                 m.elapsedMs = getMatchElapsedMs();
                 m.lastResumedAt = null;
                 m.status = 'paused';
+                playSound('matchPause');
                 saveState();
                 renderMatch();
                 showToast('Partida pausada');
@@ -2002,6 +2527,7 @@
                 if (m.status !== 'running' && m.status !== 'paused') return;
 
                 if (!isMatchEndConfirming) {
+                    playSound('warn');
                     isMatchEndConfirming = true;
                     const btn = document.getElementById('btn-match-end');
                     btn.classList.add('btn-confirm-reset');
@@ -2017,6 +2543,7 @@
                 m.elapsedMs = getMatchElapsedMs();
                 m.lastResumedAt = null;
                 m.status = 'ended';
+                playSound('matchEnd');
                 saveState();
                 renderMatch();
                 showToast('Partida encerrada');
@@ -2024,6 +2551,7 @@
 
             function handleNewTurn() {
                 clearAllConfirms();
+                playSound('turn');
                 state.match.turns += 1;
                 saveState();
                 renderMatch();
@@ -2032,6 +2560,7 @@
             function handleUndoTurn() {
                 clearAllConfirms();
                 if (state.match.turns <= 0) return;
+                playSound('undo');
                 state.match.turns -= 1;
                 saveState();
                 renderMatch();
@@ -2040,7 +2569,7 @@
             function runAuditSimulation(battles = 1000) {
                 let atkLosses = 0;
                 let defLosses = 0;
-                const freq = [0, 0, 0, 0, 0, 0, 0]; // índice 1..6
+                const freq = [0, 0, 0, 0, 0, 0, 0];
 
                 for (let b = 0; b < battles; b++) {
                     const atk = [rollDieFair(), rollDieFair(), rollDieFair()].sort((a, c) => c - a);
@@ -2083,6 +2612,7 @@
             // Listeners das trocas
             document.getElementById('btn-trade-add').addEventListener('click', () => {
                 clearAllConfirms();
+                playSound('tradeAdd');
                 state.trades.push({
                     value: getTradeValue(state.trades.length + 1),
                     time: formatTimeHHMM(Date.now())
@@ -2094,6 +2624,7 @@
             document.getElementById('btn-trade-undo').addEventListener('click', () => {
                 clearAllConfirms();
                 if (state.trades.length === 0) return;
+                playSound('undo');
                 state.trades.pop();
                 saveState();
                 renderTrades();
@@ -2122,6 +2653,7 @@
                 modal.classList.remove('open');
             });
             document.getElementById('modal-confirm').addEventListener('click', () => {
+                playSound('clear');
                 state.trades = [];
                 saveState();
                 renderTrades();
@@ -2136,6 +2668,7 @@
             document.getElementById('btn-audit').addEventListener('click', () => {
                 clearAllConfirms();
                 runAuditSimulation(1000);
+                playSound('audit');
                 auditModal.classList.add('open');
             });
             document.getElementById('audit-close').addEventListener('click', () => {
@@ -2143,6 +2676,7 @@
             });
             document.getElementById('audit-rerun').addEventListener('click', () => {
                 runAuditSimulation(1000);
+                playSound('audit');
             });
             auditModal.addEventListener('click', (e) => {
                 if (e.target === auditModal) auditModal.classList.remove('open');
@@ -2189,6 +2723,13 @@
                     showToast('Tela cheia indisponível neste navegador');
                 }
             }
+
+            const btnSound = document.getElementById('btn-sound');
+            if (btnSound) btnSound.addEventListener('click', toggleSound);
+            updateSoundButton();
+			const btnVibrate = document.getElementById('btn-vibrate');
+			if (btnVibrate) btnVibrate.addEventListener('click', toggleVibrate);
+			updateVibrateButton();
 
             if (btnFullscreen) btnFullscreen.addEventListener('click', toggleFullscreen);
             document.addEventListener('fullscreenchange', updateFullscreenButton);
