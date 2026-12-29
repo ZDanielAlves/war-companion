@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>War Companion - Batalha de Dados e Trocas (v2026.12.28-build0040)</title>
+    <title>War Companion - Batalha de Dados e Trocas (v2026.12.29-build0053)</title>
     <style>
         /* =========================================================
            RESET & VARIÁVEIS DE TEMA (DARK SLATE)
@@ -201,6 +201,7 @@
 			background: rgba(12, 74, 110, 0.28);
 		}
 
+
         /* =========================================================
            CARD PRINCIPAL: BATALHA DE DADOS
            ========================================================= */
@@ -272,6 +273,7 @@
             flex-direction: column;
             gap: 10px;
             margin-bottom: 14px;
+            touch-action: none;
         }
 
         .duel-row {
@@ -392,7 +394,7 @@
             position: relative;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: manipulation;
+            touch-action: none;
             transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
         }
 
@@ -588,6 +590,11 @@
             grid-template-columns: 1fr 56px;
             gap: 10px;
             align-items: stretch;
+            touch-action: none;
+        }
+
+        .dice-actions .btn {
+            touch-action: none;
         }
 
         .dice-actions #btn-reset {
@@ -622,6 +629,7 @@
         .btn-roll-all {
             width: 100%;
             margin-bottom: 12px;
+            touch-action: none;
             background: linear-gradient(135deg, #dc2626 0%, #991b1b 48%, #ca8a04 100%);
             color: #ffffff;
             box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35);
@@ -1679,6 +1687,10 @@
         .modal-box {
             width: 100%;
             max-width: 340px;
+            max-height: calc(100dvh - 32px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
             background: #1e293b;
             border: 1px solid #475569;
             border-radius: 18px;
@@ -1725,14 +1737,38 @@
             color: #f8fafc;
         }
 
+        #changelog-modal .modal-body-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-right: 4px;
+            margin-bottom: 10px;
+        }
         .changelog-list {
             display: flex;
             flex-direction: column;
             gap: 8px;
-            max-height: 55dvh;
+            max-height: 28dvh;
             overflow-y: auto;
-            margin: 10px 0 14px;
+            margin: 8px 0 10px;
             padding-right: 4px;
+        }
+        #changelog-modal .modal-actions {
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+        #settings-modal .modal-body-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-right: 4px;
+            margin-bottom: 10px;
+        }
+        #settings-modal .modal-actions {
+            flex-shrink: 0;
+            margin-top: 4px;
         }
 
         .changelog-item {
@@ -1800,6 +1836,294 @@
             gap: 6px;
         }
 
+
+        /* =========================================================
+           BUILD 0041: EVENTOS RAROS, CURIOSOS & ACESSIBILIDADE
+           ========================================================= */
+        .result-special-pill.blitzkrieg {
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.35), rgba(245, 158, 11, 0.35));
+            color: #fef08a;
+            border: 1px solid rgba(251, 146, 60, 0.85);
+        }
+        .result-special-pill.muralha {
+            background: rgba(250, 204, 21, 0.24);
+            color: #fef08a;
+            border: 1px solid rgba(250, 204, 21, 0.85);
+        }
+        .result-special-pill.fiasco {
+            background: rgba(234, 179, 8, 0.22);
+            color: #fef08a;
+            border: 1px solid rgba(250, 204, 21, 0.72);
+        }
+        .result-special-pill.esmagadora {
+            background: linear-gradient(90deg, rgba(220, 38, 38, 0.35), rgba(234, 179, 8, 0.32));
+            color: #fef08a;
+            border: 1px solid rgba(250, 204, 21, 0.85);
+        }
+        .result-special-pill.davi {
+            background: rgba(14, 165, 233, 0.25);
+            color: #bae6fd;
+            border: 1px solid rgba(56, 189, 248, 0.85);
+        }
+        .result-special-pill.milagre {
+            background: rgba(16, 185, 129, 0.24);
+            color: #a7f3d0;
+            border: 1px solid rgba(52, 211, 153, 0.85);
+        }
+        .result-special-pill.humilhacao {
+            background: rgba(168, 85, 247, 0.24);
+            color: #e9d5ff;
+            border: 1px solid rgba(192, 132, 252, 0.85);
+        }
+        .result-special-pill.conquista {
+            background: rgba(239, 68, 68, 0.24);
+            color: #fecaca;
+            border: 1px solid rgba(248, 113, 113, 0.8);
+        }
+        .result-special-pill.trap-banker {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.28), rgba(15, 23, 42, 0.9));
+            color: #fde68a;
+            border: 1px solid rgba(251, 191, 36, 0.85);
+        }
+
+        @keyframes blitzEmbersOverlay {
+            0%   { background-position: 0% 100%, 25% 110%, 75% 105%, 50% 120%; opacity: 0; }
+            25%  { opacity: 0.95; }
+            100% { background-position: 8% -40%, 20% -60%, 82% -55%, 52% -70%; opacity: 0; }
+        }
+        @keyframes muralhaWave {
+            0%   { transform: scale(0.88); opacity: 0.9; }
+            100% { transform: scale(1.22); opacity: 0; }
+        }
+        @keyframes fiascoDust {
+            0%   { filter: grayscale(0.95) contrast(0.92); transform: translateY(0); }
+            35%  { filter: grayscale(0.85) contrast(1.04); transform: translateY(2px); }
+            100% { filter: grayscale(0) contrast(1); transform: translateY(0); }
+        }
+        @keyframes reviravoltaSpin {
+            0%   { transform: rotate(-220deg) scale(0.72); }
+            65%  { transform: rotate(16deg) scale(1.12); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+
+        .result-banner.fx-blitzkrieg {
+            border-color: rgba(251, 146, 60, 0.98);
+            background: linear-gradient(180deg, rgba(153, 27, 27, 0.62), rgba(15, 23, 42, 0.96));
+            animation: massacreImpact 0.62s ease-out, bannerFlashRed 1.3s ease-out;
+        }
+        .result-banner.fx-blitzkrieg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(circle, rgba(254, 240, 138, 0.95) 2px, transparent 3px),
+                radial-gradient(circle, rgba(251, 146, 60, 0.9) 2.5px, transparent 3.5px),
+                radial-gradient(circle, rgba(248, 113, 113, 0.95) 2px, transparent 3px),
+                radial-gradient(circle, rgba(253, 224, 71, 0.85) 1.8px, transparent 3px);
+            background-size: 18px 18px, 24px 24px, 20px 20px, 28px 28px;
+            background-repeat: no-repeat;
+            animation: blitzEmbersOverlay 1.15s ease-out forwards;
+        }
+        @keyframes muralhaDicePulse {
+            0%   { box-shadow: 0 0 0 4px #facc15, 0 0 28px rgba(250, 204, 21, 0.98); transform: scale(1.1); filter: brightness(1.25); }
+            55%  { box-shadow: 0 0 0 3px #fef08a, 0 0 22px rgba(234, 179, 8, 0.85); transform: scale(1.04); filter: brightness(1.12); }
+            100% { box-shadow: 0 0 0 3px var(--win), 0 8px 18px rgba(34, 197, 94, 0.45); transform: scale(1); filter: brightness(1); }
+        }
+        @keyframes muralhaWave2 {
+            0%   { transform: scale(0.84); opacity: 0.95; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        .result-banner.fx-muralha {
+            border-color: rgba(254, 240, 138, 1);
+            background: linear-gradient(180deg, rgba(161, 98, 7, 0.72), rgba(15, 23, 42, 0.96));
+            box-shadow: inset 0 0 24px rgba(250, 204, 21, 0.35), 0 0 28px rgba(234, 179, 8, 0.55);
+            animation: massacreImpact 0.58s cubic-bezier(0.22, 1, 0.36, 1), bannerFlashGold 1.4s ease-out;
+        }
+        .result-banner.fx-muralha::before {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            border-radius: 14px;
+            border: 3px solid rgba(254, 240, 138, 0.95);
+            pointer-events: none;
+            animation: muralhaWave 0.9s ease-out forwards;
+        }
+        .result-banner.fx-muralha::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            border-radius: 14px;
+            border: 2.5px solid rgba(250, 204, 21, 0.9);
+            pointer-events: none;
+            animation: muralhaWave2 1.15s 0.14s ease-out forwards;
+        }
+        .result-banner.fx-muralha .loss-capsule.atk {
+            box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.8), 0 0 22px rgba(234, 179, 8, 0.45);
+        }
+        .die.yellow.muralha-die {
+            animation: muralhaDicePulse 1.05s ease-out;
+        }
+        .result-banner.fx-fiasco {
+            border-color: rgba(250, 204, 21, 0.85);
+            background: linear-gradient(180deg, rgba(133, 77, 14, 0.34), rgba(15, 23, 42, 0.96));
+            animation: fiascoDust 1.1s ease-out forwards;
+        }
+        .result-banner.fx-esmagadora {
+            border-color: rgba(250, 204, 21, 0.95);
+            background: linear-gradient(180deg, rgba(153, 27, 27, 0.56), rgba(15, 23, 42, 0.96));
+            animation: massacreImpact 0.56s ease-out, bannerFlashRed 1.2s ease-out;
+        }
+        .result-banner.fx-esmagadora::after {
+            content: '';
+            position: absolute;
+            top: -20%;
+            bottom: -20%;
+            width: 52%;
+            background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.35), rgba(248, 113, 113, 0.55), transparent);
+            pointer-events: none;
+            animation: massacreShockwave 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .result-banner.fx-davi {
+            border-color: rgba(56, 189, 248, 0.95);
+            background: linear-gradient(180deg, rgba(12, 74, 110, 0.62), rgba(15, 23, 42, 0.96));
+            animation: bannerShake 0.4s ease-in-out;
+        }
+        .result-banner.fx-davi .result-special-pill {
+            animation: reviravoltaSpin 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .result-banner.fx-milagre {
+            border-color: rgba(52, 211, 153, 0.98);
+            background: linear-gradient(180deg, rgba(6, 78, 59, 0.62), rgba(15, 23, 42, 0.96));
+            animation: bannerShake 0.35s ease-in-out, bannerFlashGold 1.1s ease-out;
+        }
+        .result-banner.fx-milagre::before {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            border-radius: 14px;
+            border: 2.5px solid rgba(110, 231, 183, 0.92);
+            pointer-events: none;
+            animation: muralhaWave 0.95s ease-out forwards;
+        }
+        .result-banner.fx-conquista {
+            border-color: rgba(248, 113, 113, 0.9);
+            background: linear-gradient(180deg, rgba(127, 29, 29, 0.48), rgba(15, 23, 42, 0.96));
+            animation: specialPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .result-banner.fx-humilhacao {
+            border-color: rgba(192, 132, 252, 0.95);
+            background: linear-gradient(180deg, rgba(88, 28, 135, 0.56), rgba(15, 23, 42, 0.96));
+            animation: bannerShake 0.45s ease-in-out, bannerFlashRed 1.0s ease-out;
+        }
+
+        @keyframes vaultSlam {
+            0%   { transform: scaleY(0); opacity: 0; }
+            32%  { transform: scaleY(1); opacity: 0.95; }
+            72%  { transform: scaleY(1); opacity: 0.95; }
+            100% { transform: scaleY(0); opacity: 0; }
+        }
+        @keyframes vaultScan {
+            0%   { transform: translateX(-120%) skewX(-18deg); opacity: 0.85; }
+            100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+        }
+        @keyframes trapDiePulse {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            30%      { transform: scale(1.06); filter: brightness(1.3); box-shadow: 0 0 0 3px #f59e0b, 0 0 22px rgba(245, 158, 11, 0.9); }
+            60%      { transform: scale(0.98); filter: brightness(1.1); }
+        }
+        .result-banner.fx-trap-banker {
+            border-color: rgba(251, 191, 36, 0.95);
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(69, 26, 3, 0.58));
+            box-shadow: inset 0 0 22px rgba(245, 158, 11, 0.28), 0 0 24px rgba(245, 158, 11, 0.45);
+            animation: bannerShake 0.45s ease-in-out, bannerFlashGold 1.2s ease-out;
+        }
+        .result-banner.fx-trap-banker::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent 0 18px,
+                rgba(251, 191, 36, 0.22) 18px 20px
+            );
+            transform-origin: top;
+            animation: vaultSlam 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .result-banner.fx-trap-banker::after {
+            content: '';
+            position: absolute;
+            top: -20%;
+            bottom: -20%;
+            width: 45%;
+            background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.4), transparent);
+            pointer-events: none;
+            animation: vaultScan 0.95s 0.18s ease-out forwards;
+        }
+        .die.trap-banker-die {
+            animation: trapDiePulse 0.9s ease-in-out;
+        }
+
+        .battle-hist-fx {
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 1px 6px;
+            border-radius: 999px;
+            font-size: 9px;
+            background: rgba(168, 85, 247, 0.2);
+            color: #e9d5ff;
+            border: 1px solid rgba(192, 132, 252, 0.45);
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .btn-demo {
+            appearance: none;
+            -webkit-appearance: none;
+            background: rgba(30, 41, 59, 0.9);
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 7px 6px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+        }
+        .btn-demo:hover {
+            background: #334155;
+            border-color: #818cf8;
+        }
+        .btn-demo:active {
+            transform: scale(0.96);
+        }
+        .btn-demo.all {
+            grid-column: 1 / -1;
+            background: linear-gradient(90deg, rgba(79, 70, 229, 0.85), rgba(16, 185, 129, 0.85));
+            color: #fff;
+            border-color: rgba(129, 140, 248, 0.8);
+            font-weight: 800;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .result-banner,
+            .result-banner::before,
+            .result-banner::after,
+            .die,
+            .die-loss-marker,
+            .die-crack-svg,
+            .result-special-pill {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
         @media (max-width: 360px) {
             .duel-headers { grid-template-columns: 1fr 48px 1fr; gap: 6px; }
             .duel-row { gap: 6px; padding: 6px 8px; }
@@ -1823,7 +2147,7 @@
                 </div>
                 <div class="brand-text">
                     <h1>War Companion</h1>
-                    <p>Batalha de Dados • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.28-build0040</button></p>
+                    <p>Batalha de Dados • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.29-build0053</button></p>
                 </div>
             </div>
             <div class="header-actions">
@@ -1833,6 +2157,12 @@
                 <button id="btn-fullscreen" type="button" class="btn-fullscreen" title="Tela cheia" aria-label="Tela cheia">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                    </svg>
+                </button>
+                <button id="btn-settings" type="button" class="btn-fullscreen" title="Configurações" aria-label="Configurações">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                     </svg>
                 </button>
             </div>
@@ -1988,13 +2318,6 @@
             <p class="footer-note">
                 Empate sempre favorece a <strong>Defesa</strong>. Salvo localmente no aparelho.
             </p>
-            <button id="btn-audit" type="button" class="btn-audit">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 11l3 3L22 4"/>
-                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-                </svg>
-                Auditar 1.000×
-            </button>
         </footer>
     </main>
 
@@ -2050,135 +2373,180 @@
         </div>
     </div>
 
-    <!-- Modal de changelog (notas de versão) -->
+    <!-- Modal de changelog (somente notas de versão) -->
     <div id="changelog-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="changelog-title">
         <div class="modal-box">
             <h3 id="changelog-title">Notas de Versão</h3>
-            <p style="margin-bottom:6px;">Histórico de alterações do <strong>War Companion</strong> (builds 0007 a 0040).</p>
-            <div class="changelog-list">
+            <p style="margin-bottom:6px;">Histórico de alterações do <strong>War Companion</strong>.</p>
+            <div class="modal-body-scroll">
+                <div class="changelog-list" style="max-height:55dvh;">
+                <div class="changelog-item">
+                    <strong>v2026.12.29-build0053</strong>
+                    Corrigido o bug visual em que classes CSS de efeitos anteriores (como borda amarela de <strong>Blindado</strong> ou fundo de <strong>Massacre</strong>) permaneciam no quadro de resultado da batalha quando o novo resultado não tinha efeito especial.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.29-build0052</strong>
+                    O modo <strong>Demo: Tudo</strong> agora aguarda um toque em qualquer lugar da tela para avançar ao próximo efeito, em vez de trocar automaticamente.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.29-build0051</strong>
+                    Alteradas as cores dos efeitos no quadro de batalha: <strong>Fiasco Coletivo</strong> agora usa amarelo (defesa) e <strong>Humilhação</strong> agora usa roxo (fracasso do ataque).
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.29-build0050</strong>
+                    Removidos do CSS, metadados, sons e vibração os efeitos órfãos (<code>espelho</code>, <code>fio</code>, <code>trinca</code> e <code>escada</code>), e alterada a cor de <strong>Conquista</strong> para vermelho para destacar a vitória do ataque.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.29-build0049</strong>
+                    Corrigida a regra do efeito <strong>Conquista</strong>: agora ele dispara apenas quando o ataque elimina todos os dados da defesa (<code>defLoss === dados da defesa</code>) e não cai em nenhum outro efeito especial.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.29-build0048</strong>
+                    O botão <strong>Ordenar</strong> agora muda de cor para cinza quando vira <strong>Desordenar</strong> (igual ao botão de reset), deixando mais claro quando a batalha está travada. Também adicionamos o efeito <strong>Conquista</strong> como última opção quando o ataque vence ao menos um dado sem cair em nenhum outro efeito especial — disponível também no <strong>Modo Demonstração</strong>.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.29-build0047</strong>
+                    Separamos as <strong>Notas de Versão</strong> para mostrar apenas as novidades de forma clara e criamos a área de <strong>Configurações</strong> (no ícone de engrenagem no topo), reunindo os efeitos de batalha, o Modo Demonstração, a Auditoria dos dados e o registro de diagnóstico. Também liberamos efeitos especiais em batalhas com quantidades diferentes de dados (como 3 contra 1 ou 2 contra 3) e adicionamos novas animações: <strong>Conquista Esmagadora</strong>, <strong>Davi × Golias</strong>, <strong>Milagre no Empate</strong> e <strong>Humilhação</strong> — todas disponíveis para testar no <strong>Modo Demonstração</strong>.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0044</strong>
+                    Removemos alguns efeitos menos usados e deixamos a <strong>Muralha Divina (111×666)</strong> ainda mais marcante, com onda dourada dupla, brilho intenso nos dados amarelos, rachadura nos dados vermelhos, som mais encorpado e vibração mais forte.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0043</strong>
+                    Adicionamos o <strong>Modo Demonstração</strong> para você testar na hora cada evento raro e ver todas as animações (incluindo a opção <strong>Demo: Tudo</strong> em sequência automática).
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0042</strong>
+                    Melhoramos as animações visuais dos eventos raros: brasas no <strong>Blitzkrieg</strong>, ondas douradas na <strong>Muralha Divina</strong> e poeira cinza no <strong>Fiasco Coletivo</strong>.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.28-build0041</strong>
+                    Adicionamos eventos raros e divertidos para momentos épicos da partida, com animações, sons, vibração e um selo especial no histórico.
+                </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0040</strong>
-                    Aplica <strong>fade-out + fade-in</strong> nas caveirinhas apenas quando já estavam visíveis antes; se estavam ocultas, faz apenas <strong>fade-in</strong>.
+                    Ajustamos a transição das caveirinhas ao lado dos dados perdedores para ficar mais suave quando o resultado muda.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0039</strong>
-                    Adiciona animação de <strong>fade-out + fade-in</strong> escalonada nas caveirinhas laterais ao revelar o resultado da batalha.
+                    As caveirinhas laterais agora aparecem em sequência com uma animação suave ao revelar o resultado da batalha.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0038</strong>
-                    Substitui o soldadinho com <strong>×</strong> ao lado dos dados perdedores por uma <strong>caveirinha</strong> mais nítida e destacada.
+                    Trocamos o ícone antigo ao lado dos dados perdedores por uma <strong>caveirinha</strong> mais fácil de enxergar.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0037</strong>
-                    Adiciona o ícone de soldadinho com <strong>×</strong> à esquerda dos dados vermelhos que perderam e à direita dos dados amarelos que perderam durante o resultado da batalha.
+                    Adicionamos um marcador ao lado dos dados derrotados para identificar rapidamente quem perdeu exércitos.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0036</strong>
-                    Aumenta o tamanho das bolinhas dos dados (<code>.pip</code> de 13px para 17px) com leve ajuste no espaçamento interno para melhor visibilidade.
+                    Aumentamos o tamanho das bolinhas dos dados para facilitar a leitura durante a partida.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0035</strong>
-                    Adiciona rachaduras nos dados perdedores do efeito de batalha: <strong>dados amarelos rachados</strong> no Massacre e <strong>dados vermelhos rachados</strong> no Blindado.
+                    Os dados perdedores agora ficam rachados nos efeitos especiais de <strong>Massacre</strong> e <strong>Blindado</strong>.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0034</strong>
-                    Nomeia os efeitos especiais como <strong>Efeito de batalha</strong> e adiciona opção para habilitar ou desabilitar no modal de Notas de Versão (salva localmente).
+                    Agora você pode ligar ou desligar os <strong>Efeitos de batalha</strong> quando quiser, e sua escolha fica salva no aparelho.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0033</strong>
-                    Refaz o <strong>Massacre (3/3 ATK)</strong> com onda de choque, pulso escalonado nos 3 dados vermelhos e áudio grave encorpado (sem o agudo estridente).
+                    O efeito de <strong>Massacre (3/3 ATK)</strong> ficou mais impactante, com onda de choque, pulso nos dados vermelhos e um som mais grave e agradável.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0032</strong>
-                    Adiciona efeitos especiais <strong>Massacre (3/3 ATK)</strong> e <strong>Blindado (3/3 DEF)</strong> na revelação do resultado e no <strong>Rolar Tudo</strong>, ignorando Desordenar/Reordenar.
+                    Adicionamos os efeitos especiais <strong>Massacre (3/3 ATK)</strong> e <strong>Blindado (3/3 DEF)</strong> quando um lado vence todos os duelos.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0031</strong>
-                    Corrige a referência teórica do modal de Auditoria 3×3 para <strong>~63% Ataque • ~37% Defesa</strong> (3 pares ordenados, empate para a defesa).
+                    Corrigimos o texto de referência estatística da Auditoria 3×3 para <strong>~63% Ataque • ~37% Defesa</strong>.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0030</strong>
-                    Permite escolher 1.000, 5.000 ou <strong>10.000 batalhas</strong> no modal de Auditoria 3×3, atualizando título e contagem de dados.
+                    Agora é possível escolher entre 1.000, 5.000 ou <strong>10.000 batalhas</strong> na Auditoria 3×3.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0029</strong>
-                    Corrige o botão <strong>Ordenar</strong> para voltar habilitado após clicar em <strong>Desordenar</strong> (<code>state.unsortedView</code>).
+                    Corrigimos o botão <strong>Ordenar</strong> para voltar a ficar disponível depois de clicar em <strong>Desordenar</strong>.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0028</strong>
-                    Organiza e corrige a numeração das Notas de Versão (removendo builds duplicadas/desalinhadas da série 0022–0027).
+                    Organizamos e corrigimos a numeração das Notas de Versão.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0027</strong>
-                    Destaca a informação da troca atual na div de trocas e alinha a informação da próxima troca no nível dos botões.
+                    Destacamos a troca atual e deixamos o valor da próxima troca melhor alinhado com os botões.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0026</strong>
-                    Desabilita o botão <strong>Ordenar</strong> após <strong>Rolar Tudo</strong> (quando <code>state.sorted && !state.preSort</code>), já que não existe ordem anterior para desordenar.
+                    O botão <strong>Ordenar</strong> agora fica desativado logo após usar <strong>Rolar Tudo</strong>, já que os dados já saem ordenados.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0025</strong>
-                    Corrige o destaque de vencedor ao usar <strong>Rolar Tudo</strong> com a flag <code>state.unsortedView</code>, mantendo bordas verdes e opacidade consistentes.
+                    Corrigimos o destaque de vitória e derrota ao usar <strong>Rolar Tudo</strong>, mantendo as cores e bordas consistentes.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0024</strong>
-                    Remove os destaques visuais (<code>win</code>/<code>loss</code>) dos dados durante a visualização <strong>Desordenar</strong>, mantendo o resultado oficial da batalha intacto.
+                    Ao voltar para a ordem original (<strong>Desordenar</strong>), removemos os destaques de vencedor dos dados para evitar confusão, mantendo o placar oficial.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0023</strong>
-                    Move o destaque visual de vitória/derrota junto com os dados ao alternar entre <strong>Ordenar</strong> e <strong>Desordenar</strong>.
+                    O destaque de vitória e derrota passou a acompanhar os dados corretamente ao alternar entre <strong>Ordenar</strong> e <strong>Desordenar</strong>.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0022</strong>
-                    Exibe cadeado nos dados vazios quando a batalha está travada, bloqueia rolagem neles e registra o <code>logAction</code> após a atualização de estado.
+                    Dados vazios agora mostram um cadeado quando a batalha está travada, evitando toques acidentais.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0021</strong>
-                    Corrige o <code>clearDie</code> para limpar também o resultado anterior da batalha e adiciona o log de ações opcional no modal com copiar e limpar.
+                    Limpar um dado também limpa o resultado anterior da batalha. Adicionamos a opção de gravar um registro de ações para ajudar a identificar problemas.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0020</strong>
-                    Mantém o resultado oficial da batalha (duelos, destaques e baixas) ao exibir a ordem original no <strong>Desordenar</strong>.
+                    Mesmo ao ver a ordem original dos dados no <strong>Desordenar</strong>, o resultado oficial da batalha continua visível.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0019</strong>
-                    Alterna <strong>Ordenar</strong> para <strong>Desordenar</strong> após ordenar e bloqueia edição de dados já lançados na batalha travada.
+                    Após ordenar, o botão muda para <strong>Desordenar</strong> e os dados ficam travados para evitar alterações por engano.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0018</strong>
-                    Segurar um dado já lançado passa a limpá-lo em vez de rolar novamente.
+                    Agora, segurar um dado já lançado serve para limpá-lo, em vez de rolá-lo novamente.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0017</strong>
-                    Melhora o anel de progresso ao segurar o dado, corrige sumiço da animação após nova rolagem, evita corte do título no celular e remove "Offline" do topo.
+                    Melhoramos o círculo de progresso ao segurar um dado, ajustamos o título para não cortar no celular e deixamos o topo mais limpo.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0016</strong>
-                    Exige pressionar e segurar para girar dado já lançado e bloqueia seleção acidental de texto durante o jogo.
+                    Adicionamos proteção contra toques acidentais: para mexer em um dado já lançado é preciso segurar o botão, e o texto da tela não é mais selecionado sem querer.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0015</strong>
-                    Melhora textos das trocas ("exércitos" e "às"), evita corte dos minutos no início da partida, salva histórico imediatamente e refina a vibração.
+                    Deixamos os textos das trocas mais claros, ajustamos o horário de início da partida para não cortar os minutos e refinamos a vibração.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0014</strong>
-                    Adiciona histórico das batalhas de dados (salvo ao confirmar <strong>Rolar Tudo</strong> ou <strong>Resetar</strong>), com abrir e limpar.
+                    Adicionamos o <strong>Histórico de Batalhas</strong>, salvo automaticamente ao confirmar <strong>Rolar Tudo</strong> ou <strong>Resetar</strong>.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0013</strong>
-                    Adiciona o modal de Notas de Versão acessível pelo número da versão no topo.
+                    Criamos a janela de <strong>Notas de Versão</strong>, acessível tocando no número da versão no topo da tela.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0012</strong>
-                    Adiciona botão de vibração no topo com padrões por ação e persistência local.
+                    Adicionamos o botão de <strong>vibração</strong> no topo, com respostas diferentes para cada ação.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0011</strong>
-                    Adiciona efeitos sonoros com Web Audio API, botão de mudo e persistência local.
+                    Adicionamos efeitos sonoros com botão para silenciar no topo, salvando sua preferência no aparelho.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0010</strong>
-                    Ajusta tamanho e alinhamento do botão de resetar dados, inclusive na confirmação.
+                    Ajustamos o tamanho e o alinhamento do botão de resetar dados, inclusive na hora da confirmação.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0009</strong>
@@ -2186,34 +2554,81 @@
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0008</strong>
-                    Melhora a estabilidade da atualização visual dos dados.
+                    Melhoramos a fluidez ao atualizar os dados na tela.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.28-build0007</strong>
-                    Versão base da série atual.
+                    Versão inicial da série atual.
                 </div>
             </div>
-            <div class="debug-box">
-                <label class="debug-toggle" for="chk-battle-effects">
-                    <input id="chk-battle-effects" type="checkbox">
-                    <span>Efeito de batalha (Massacre / Blindado)</span>
-                </label>
             </div>
-            <div class="debug-box">
-                <label class="debug-toggle" for="chk-debug-log">
-                    <input id="chk-debug-log" type="checkbox">
-                    <span>Gravar log de ações (diagnóstico)</span>
-                </label>
-                <div class="debug-actions">
-                    <span id="debug-log-count" class="debug-count">0 eventos</span>
-                    <div class="debug-btns">
-                        <button id="btn-debug-copy" type="button" class="btn-sm btn-trade-icon" disabled>Copiar log</button>
-                        <button id="btn-debug-clear" type="button" class="btn-sm btn-trade-danger" disabled>Limpar</button>
+            <div class="modal-actions" style="grid-template-columns: 1fr;">
+                <button id="changelog-close" type="button" class="btn btn-secondary" style="padding:10px;font-size:13px;">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de configurações (efeitos, demo, log e auditoria) -->
+    <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-box">
+            <h3 id="settings-title">Configurações</h3>
+            <p style="margin-bottom:6px;">Opções avançadas, diagnóstico e simulação.</p>
+            <div class="modal-body-scroll">
+                <div class="debug-box">
+                    <label class="debug-toggle" for="chk-battle-effects">
+                        <input id="chk-battle-effects" type="checkbox">
+                        <span>Efeito de batalha (Massacre / Blindado)</span>
+                    </label>
+                </div>
+
+                <div class="debug-box">
+                    <div style="font-size:11px;font-weight:800;color:#e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                        <span>Modo Demonstração (Animações)</span>
+                        <span style="font-size:9px;color:#94a3b8;font-weight:600;">Não altera histórico</span>
+                    </div>
+                    <div class="demo-grid">
+                        <button type="button" class="btn-demo all" id="btn-demo-all">▶ Demo: Tudo (toque para avançar)</button>
+                        <button type="button" class="btn-demo" data-demo="blitzkrieg">Blitzkrieg (666×111)</button>
+                        <button type="button" class="btn-demo" data-demo="muralha">Muralha (111×666)</button>
+                        <button type="button" class="btn-demo" data-demo="fiasco">Fiasco (111×111)</button>
+                        <button type="button" class="btn-demo" data-demo="massacre">Massacre (3/3 ATK)</button>
+                        <button type="button" class="btn-demo" data-demo="blindado">Blindado (3/3 DEF)</button>
+                        <button type="button" class="btn-demo" data-demo="esmagadora">Esmagadora (666×1)</button>
+                        <button type="button" class="btn-demo" data-demo="davi">Davi×Golias (1×3)</button>
+                        <button type="button" class="btn-demo" data-demo="milagre">Milagre (666×6)</button>
+                        <button type="button" class="btn-demo" data-demo="humilhacao">Humilhação (543×6)</button>
+                        <button type="button" class="btn-demo" data-demo="conquista">Conquista (54×32)</button>
+                        <button type="button" class="btn-demo" data-demo="trap_banker">Trap Banker (666×666)</button>
+                    </div>
+                </div>
+
+                <div class="debug-box">
+                    <div style="font-size:11px;font-weight:800;color:#e2e8f0;margin-bottom:4px;">Auditoria Estatística</div>
+                    <button id="btn-audit" type="button" class="btn-audit" style="width:100%;justify-content:center;padding:9px 12px;border-radius:10px;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 11l3 3L22 4"/>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                        </svg>
+                        Auditar 1.000×
+                    </button>
+                </div>
+
+                <div class="debug-box">
+                    <label class="debug-toggle" for="chk-debug-log">
+                        <input id="chk-debug-log" type="checkbox">
+                        <span>Gravar log de ações (diagnóstico)</span>
+                    </label>
+                    <div class="debug-actions">
+                        <span id="debug-log-count" class="debug-count">0 eventos</span>
+                        <div class="debug-btns">
+                            <button id="btn-debug-copy" type="button" class="btn-sm btn-trade-icon" disabled>Copiar log</button>
+                            <button id="btn-debug-clear" type="button" class="btn-sm btn-trade-danger" disabled>Limpar</button>
+                        </div>
                     </div>
                 </div>
             </div>
             <div class="modal-actions" style="grid-template-columns: 1fr;">
-                <button id="changelog-close" type="button" class="btn btn-secondary" style="padding:10px;font-size:13px;">Fechar</button>
+                <button id="settings-close" type="button" class="btn btn-secondary" style="padding:10px;font-size:13px;">Fechar</button>
             </div>
         </div>
     </div>
@@ -2251,6 +2666,8 @@
             let isRollAllConfirming = false;
             let matchEndConfirmTimer = null;
             let isMatchEndConfirming = false;
+            let battleHistClearConfirmTimer = null;
+            let isBattleHistClearConfirming = false;
             let matchTickInterval = null;
 
             const ROLL_ALL_DEFAULT_HTML = `
@@ -2389,7 +2806,7 @@
                 const items = Array.isArray(state.debugLog) ? state.debugLog : [];
                 if (items.length === 0) return;
                 const lines = [
-                    `War Companion v2026.12.28-build0040 - Log de ações (${items.length} eventos, mais recente primeiro)`,
+                    `War Companion v2026.12.29-build0053 - Log de ações (${items.length} eventos, mais recente primeiro)`,
                     `Estado atual: red=[${state.red.join(',')}] yellow=[${state.yellow.join(',')}] sorted=${state.sorted} hasPreSort=${Boolean(state.preSort)} hasResult=${Boolean(state.battleResult)}`,
                     '---'
                 ];
@@ -2519,7 +2936,8 @@
                         defLoss: rawRes.defLoss,
                         duelsCount: rawRes.duelsCount
                     } : null;
-                    const battleFxKind = (parsed.battleFxKind === 'massacre' || parsed.battleFxKind === 'blindado')
+                    const validFxKinds = ['massacre', 'blindado', 'blitzkrieg', 'muralha', 'fiasco', 'esmagadora', 'davi', 'milagre', 'humilhacao', 'conquista', 'trap_banker'];
+                    const battleFxKind = validFxKinds.includes(parsed.battleFxKind)
                         ? parsed.battleFxKind
                         : null;
 					const debugLogEnabled = Boolean(parsed.debugLogEnabled);
@@ -2695,6 +3113,53 @@
                         playTone(280, 140, 0.14, 'sawtooth', 0.045, 0.07);
                         playTone(140, 85, 0.16, 'triangle', 0.085, 0.15);
                         break;
+                    case 'blitzkrieg':
+                        playTone(165, 38, 0.32, 'sine', 0.18, 0);
+                        playNoiseBurst(780, 0.16, 0.14, 0.02, 1.2);
+                        playTone(220, 110, 0.22, 'sawtooth', 0.06, 0.12);
+                        playTone(330, 165, 0.25, 'triangle', 0.08, 0.22);
+                        break;
+                    case 'muralha':
+                        // Impacto de escudo maciço + acorde dourado
+                        playTone(120, 48, 0.26, 'sine', 0.16, 0);
+                        playNoiseBurst(620, 0.12, 0.12, 0.01, 1.3);
+                        playTone(293.66, 293.66, 0.28, 'triangle', 0.09, 0.06);
+                        playTone(440, 440, 0.3, 'triangle', 0.085, 0.11);
+                        playTone(587.33, 587.33, 0.34, 'sine', 0.09, 0.16);
+                        playTone(880, 880, 0.38, 'sine', 0.075, 0.22);
+                        break;
+                    case 'fiasco':
+                        playTone(180, 75, 0.22, 'triangle', 0.07, 0);
+                        break;
+                    case 'esmagadora':
+                        playTone(150, 44, 0.28, 'sine', 0.17, 0);
+                        playNoiseBurst(680, 0.14, 0.13, 0.01, 1.2);
+                        playTone(220, 110, 0.22, 'sawtooth', 0.055, 0.1);
+                        break;
+                    case 'davi':
+                        playTone(392, 587.33, 0.14, 'triangle', 0.08, 0);
+                        playTone(587.33, 880, 0.22, 'sine', 0.08, 0.1);
+                        break;
+                    case 'milagre':
+                        playTone(523.25, 523.25, 0.2, 'sine', 0.08, 0);
+                        playTone(659.25, 659.25, 0.24, 'triangle', 0.08, 0.08);
+                        playTone(1046.5, 1046.5, 0.34, 'sine', 0.07, 0.16);
+                        break;
+                    case 'conquista':
+                        playTone(392, 523.25, 0.09, 'triangle', 0.07, 0);
+                        playTone(523.25, 659.25, 0.14, 'sine', 0.07, 0.08);
+                        break;
+                    case 'humilhacao':
+                        playTone(220, 110, 0.18, 'sawtooth', 0.06, 0);
+                        playTone(146.83, 82.41, 0.26, 'triangle', 0.08, 0.1);
+                        break;
+                    case 'trap_banker':
+                        // Clink metálico duplo de cofre + fechamento grave
+                        playTone(880, 1174.66, 0.06, 'triangle', 0.065, 0);
+                        playTone(1046.5, 1396.91, 0.07, 'triangle', 0.065, 0.08);
+                        playTone(140, 48, 0.28, 'sine', 0.16, 0.18);
+                        playNoiseBurst(700, 0.09, 0.11, 0.18, 1.4);
+                        break;
                     case 'audit':
                         playTone(587.33, 587.33, 0.06, 'sine', 0.045, 0);
                         playTone(880, 880, 0.09, 'sine', 0.045, 0.055);
@@ -2760,6 +3225,15 @@
 				matchEnd: [45, 40, 65],
 				massacre: [45, 25, 65, 25, 110],
 				blindado: [55, 30, 55],
+				blitzkrieg: [60, 25, 80, 25, 130],
+				muralha: [55, 25, 80, 25, 130],
+				fiasco: [25, 50, 25],
+				esmagadora: [50, 20, 80, 20, 100],
+				davi: [25, 25, 45, 25, 70],
+				milagre: [35, 30, 55, 30, 90],
+				conquista: [25, 20, 40],
+				humilhacao: [45, 35, 45, 35, 45],
+				trap_banker: [30, 40, 75],
 				audit: [12, 20, 12]
 			};
 
@@ -2870,10 +3344,24 @@
                 }
             }
 
+            function clearBattleHistClearConfirm() {
+                if (battleHistClearConfirmTimer) {
+                    clearTimeout(battleHistClearConfirmTimer);
+                    battleHistClearConfirmTimer = null;
+                }
+                isBattleHistClearConfirming = false;
+                const btn = document.getElementById('btn-battle-hist-clear');
+                if (btn) {
+                    btn.classList.remove('btn-confirm-reset');
+                    btn.textContent = 'Limpar';
+                }
+            }
+
             function clearAllConfirms() {
                 clearResetConfirm();
                 clearRollAllConfirm();
                 clearMatchEndConfirm();
+                clearBattleHistClearConfirm();
             }
 
             function updateResetButtonState() {
@@ -3150,10 +3638,83 @@
 
             let specialFxTimer = null;
 
+            const BATTLE_FX_META = {
+                blitzkrieg:  { label: 'Blitzkrieg • 666 VS 111', pillClass: 'blitzkrieg', bannerClass: 'fx-blitzkrieg', sound: 'blitzkrieg', toast: 'BLITZKRIEG! 6-6-6 contra 1-1-1!' },
+                muralha:     { label: 'Muralha Divina • 666 DEF', pillClass: 'muralha', bannerClass: 'fx-muralha', sound: 'muralha', toast: 'MURALHA DIVINA! Defesa 6-6-6!' },
+                fiasco:      { label: 'Fiasco Coletivo • 1×1', pillClass: 'fiasco', bannerClass: 'fx-fiasco', sound: 'fiasco', toast: 'FIASCO COLETIVO! 1-1-1 em ambos os lados' },
+                massacre:    { label: 'Massacre • 3/3 ATK', pillClass: 'massacre', bannerClass: 'fx-massacre', sound: 'massacre', toast: 'MASSACRE! 3 sucessos do ataque' },
+                blindado:    { label: 'Blindado • 3/3 DEF', pillClass: 'blindado', bannerClass: 'fx-blindado', sound: 'blindado', toast: 'BLINDADO! 3 sucessos da defesa' },
+                esmagadora:  { label: 'Conquista Esmagadora', pillClass: 'esmagadora', bannerClass: 'fx-esmagadora', sound: 'esmagadora', toast: 'CONQUISTA ESMAGADORA! Ataque avassalador' },
+                davi:        { label: 'Davi × Golias', pillClass: 'davi', bannerClass: 'fx-davi', sound: 'davi', toast: 'DAVI × GOLIAS! O solitário venceu!' },
+                milagre:     { label: 'Milagre no Empate', pillClass: 'milagre', bannerClass: 'fx-milagre', sound: 'milagre', toast: 'MILAGRE NO EMPATE! Defesa segurou no 6!' },
+                conquista:   { label: 'Conquista', pillClass: 'conquista', bannerClass: 'fx-conquista', sound: 'conquista', toast: 'CONQUISTA! O ataque avançou!' },
+                humilhacao:  { label: 'Humilhação', pillClass: 'humilhacao', bannerClass: 'fx-humilhacao', sound: 'humilhacao', toast: 'HUMILHAÇÃO! Ataque maior perdeu o duelo' },
+                trap_banker: { label: 'Trap Banker • 666×666', pillClass: 'trap-banker', bannerClass: 'fx-trap-banker', sound: 'trap_banker', toast: 'TRAP BANKER! Cofre trancado — a casa sempre vence!' }
+            };
+
+            function isSequence3(vals) {
+                if (!vals.every(v => Number.isInteger(v))) return false;
+                const s = [...vals].sort((a, b) => b - a);
+                return (s[0] - s[1] === 1 && s[1] - s[2] === 1);
+            }
+
             function getSpecialOutcome(res) {
-                if (!res || res.duelsCount !== 3) return null;
-                if (res.atkLoss === 0 && res.defLoss === 3) return 'massacre';
-                if (res.atkLoss === 3 && res.defLoss === 0) return 'blindado';
+                if (!res || res.duelsCount < 1 || !Array.isArray(res.duels)) return null;
+                const redVals = state.red.filter(v => v !== null);
+                const yellowVals = state.yellow.filter(v => v !== null);
+                if (redVals.length === 0 || yellowVals.length === 0) return null;
+
+                const rAll6 = redVals.every(v => v === 6);
+                const yAll6 = yellowVals.every(v => v === 6);
+                const rAll1 = redVals.every(v => v === 1);
+                const yAll1 = yellowVals.every(v => v === 1);
+                const rMax = Math.max(...redVals);
+                const yMax = Math.max(...yellowVals);
+
+                // Trap Banker: 666 x 666 (cofre trancado, empate favorece a defesa)
+                if (redVals.length === 3 && yellowVals.length === 3 && rAll6 && yAll6) return 'trap_banker';
+
+                // Todos os dados na mesa são 1 (qualquer proporção: 3x3, 3x1, 1x1...)
+                if (rAll1 && yAll1) return 'fiasco';
+
+                // Blitzkrieg / Muralha Divina (3x3 ou 3 dados de 6 vs 1-2 dados de 1)
+                if (redVals.length === 3 && yellowVals.length === 3 && rAll6 && yAll1) return 'blitzkrieg';
+                if (yellowVals.length === 3 && yAll6 && rAll1) return 'muralha';
+
+                // Conquista Esmagadora (ataque maior com diferença absurda no duelo)
+                if (redVals.length > yellowVals.length && res.atkLoss === 0 && res.defLoss === res.duelsCount) {
+                    if (rMax === 6 && yMax <= 2) return 'esmagadora';
+                }
+
+                // Milagre no Empate (defesa em desvantagem empata no 6)
+                if (yellowVals.length < redVals.length && res.defLoss === 0 && res.duels.some(d => d && d.isTie && d.r === 6 && d.y === 6)) {
+                    return 'milagre';
+                }
+
+                // Davi x Golias (1 dado vencendo 2 ou 3 dados)
+                if ((redVals.length === 1 && yellowVals.length >= 2 && res.defLoss === 1 && res.atkLoss === 0) ||
+                    (yellowVals.length === 1 && redVals.length >= 2 && res.atkLoss === 1 && res.defLoss === 0)) {
+                    if (yMax === 6 || rMax === 6) return 'davi';
+                }
+
+                // Humilhação (ataque em vantagem numérica perde todos os duelos)
+                if (redVals.length > yellowVals.length && res.defLoss === 0 && res.atkLoss === res.duelsCount) {
+                    return 'humilhacao';
+                }
+
+                // Massacre / Blindado (somente em batalha 3x3 completa)
+                if (res.duelsCount === 3 && redVals.length === 3 && yellowVals.length === 3 && res.atkLoss === 0 && res.defLoss === 3) {
+                    return 'massacre';
+                }
+                if (res.duelsCount === 3 && redVals.length === 3 && yellowVals.length === 3 && res.atkLoss === 3 && res.defLoss === 0) {
+                    return 'blindado';
+                }
+
+                // Última opção: Conquista (quando o ataque elimina todos os dados da defesa e não caiu em nenhum efeito acima)
+                if (yellowVals.length > 0 && res.defLoss === yellowVals.length) {
+                    return 'conquista';
+                }
+
                 return null;
             }
 
@@ -3228,29 +3789,41 @@
                     state.battleFxKind = kind;
                     saveState();
 
-                    banner.classList.remove('fx-massacre', 'fx-blindado');
+                    banner.classList.remove('fx-massacre', 'fx-blindado', 'fx-blitzkrieg', 'fx-muralha', 'fx-fiasco', 'fx-esmagadora', 'fx-davi', 'fx-milagre', 'fx-humilhacao', 'fx-conquista', 'fx-trap-banker');
                     pill.className = 'result-special-pill show';
                     void banner.offsetWidth;
 
-                    if (kind === 'massacre') {
-                        pill.textContent = 'Massacre • 3/3 ATK';
-                        pill.classList.add('massacre');
-                        banner.classList.add('fx-massacre');
-                        document.querySelectorAll('.die.red').forEach((d, idx) => {
-                            d.classList.remove('massacre-die');
-                            void d.offsetWidth;
-                            setTimeout(() => d.classList.add('massacre-die'), idx * 70);
-                        });
-                        applyCrackedDice('massacre');
-                        playSound('massacre');
-                        showToast('MASSACRE! 3 sucessos do ataque');
-                    } else if (kind === 'blindado') {
-                        pill.textContent = 'Blindado • 3/3 DEF';
-                        pill.classList.add('blindado');
-                        banner.classList.add('fx-blindado');
-                        applyCrackedDice('blindado');
-                        playSound('blindado');
-                        showToast('BLINDADO! 3 sucessos da defesa');
+                    const meta = BATTLE_FX_META[kind];
+                    if (meta) {
+                        pill.textContent = meta.label;
+                        pill.classList.add(meta.pillClass);
+                        banner.classList.add(meta.bannerClass);
+                        if (kind === 'massacre' || kind === 'blitzkrieg') {
+                            document.querySelectorAll('.die.red').forEach((d, idx) => {
+                                d.classList.remove('massacre-die');
+                                void d.offsetWidth;
+                                setTimeout(() => d.classList.add('massacre-die'), idx * 70);
+                            });
+                            applyCrackedDice('massacre');
+                        } else if (kind === 'muralha') {
+                            document.querySelectorAll('.die.yellow').forEach((d, idx) => {
+                                d.classList.remove('muralha-die');
+                                void d.offsetWidth;
+                                setTimeout(() => d.classList.add('muralha-die'), idx * 70);
+                            });
+                            applyCrackedDice('blindado');
+                        } else if (kind === 'blindado') {
+                            applyCrackedDice('blindado');
+                        } else if (kind === 'trap_banker') {
+                            document.querySelectorAll('.die.red, .die.yellow').forEach((d, idx) => {
+                                d.classList.remove('trap-banker-die');
+                                void d.offsetWidth;
+                                setTimeout(() => d.classList.add('trap-banker-die'), idx * 55);
+                            });
+                            applyCrackedDice('blindado');
+                        }
+                        playSound(meta.sound);
+                        showToast(meta.toast);
                     }
                     specialFxTimer = null;
                 };
@@ -3345,8 +3918,12 @@
                 }
 
                 const specialPill = document.getElementById('result-special-pill');
+                banner.classList.remove('fx-massacre', 'fx-blindado', 'fx-blitzkrieg', 'fx-muralha', 'fx-fiasco', 'fx-esmagadora', 'fx-davi', 'fx-milagre', 'fx-humilhacao', 'fx-conquista', 'fx-trap-banker');
                 if (lockedResult && lockedResult.duelsCount > 0) {
                     banner.classList.add('show');
+                    if (state.battleFxKind && state.battleEffectsEnabled && BATTLE_FX_META[state.battleFxKind]) {
+                        banner.classList.add(BATTLE_FX_META[state.battleFxKind].bannerClass);
+                    }
                     summary.innerHTML =
                         buildLossCapsule('atk', 'ATK', lockedResult.atkLoss) +
                         `<div class="capsules-sep" aria-hidden="true">×</div>` +
@@ -3354,19 +3931,17 @@
 
                     const specialKind = getSpecialOutcome(lockedResult);
                     if (specialPill) {
-                        if (specialKind === 'massacre') {
-                            specialPill.textContent = 'Massacre • 3/3 ATK';
-                            specialPill.className = 'result-special-pill show massacre';
-                        } else if (specialKind === 'blindado') {
-                            specialPill.textContent = 'Blindado • 3/3 DEF';
-                            specialPill.className = 'result-special-pill show blindado';
+                        const meta = specialKind ? BATTLE_FX_META[specialKind] : null;
+                        if (meta) {
+                            specialPill.textContent = meta.label;
+                            specialPill.className = `result-special-pill show ${meta.pillClass}`;
                         } else {
                             specialPill.textContent = '';
                             specialPill.className = 'result-special-pill';
                         }
                     }
                 } else {
-                    banner.classList.remove('show', 'fx-massacre', 'fx-blindado');
+                    banner.classList.remove('show', 'fx-massacre', 'fx-blindado', 'fx-blitzkrieg', 'fx-muralha', 'fx-fiasco', 'fx-esmagadora', 'fx-davi', 'fx-milagre', 'fx-humilhacao', 'fx-conquista', 'fx-trap-banker');
                     summary.innerHTML = '';
                     if (specialPill) {
                         specialPill.textContent = '';
@@ -3379,6 +3954,8 @@
                     const anyActive = [...state.red, ...state.yellow].some(v => v !== null);
                     if (state.sorted && state.preSort) {
                         btnSort.disabled = false;
+                        btnSort.classList.remove('btn-primary');
+                        btnSort.classList.add('btn-secondary');
                         btnSort.innerHTML = `
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M9 14 4 9l5-5"/>
@@ -3389,6 +3966,8 @@
                         btnSort.setAttribute('aria-label', 'Desordenar visualização da batalha');
                     } else if (state.sorted && !state.preSort && !state.unsortedView) {
                         btnSort.disabled = true;
+                        btnSort.classList.remove('btn-secondary');
+                        btnSort.classList.add('btn-primary');
                         btnSort.innerHTML = `
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M3 6h13M3 12h9M3 18h6M19 6v12m0 0l-3-3m3 3l3-3"/>
@@ -3398,6 +3977,8 @@
                         btnSort.setAttribute('aria-label', 'Dados já ordenados pelo Rolar Tudo');
                     } else {
                         btnSort.disabled = !anyActive;
+                        btnSort.classList.remove('btn-secondary');
+                        btnSort.classList.add('btn-primary');
                         btnSort.innerHTML = `
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M3 6h13M3 12h9M3 18h6M19 6v12m0 0l-3-3m3 3l3-3"/>
@@ -3656,8 +4237,11 @@
                 if (!hasAny) return;
 
                 const { atkLoss, defLoss, duels } = computeBattleLosses(state.red, state.yellow);
+                const snapRes = computeBattleResult(state.red, state.yellow);
+                const snapFx = getSpecialOutcome(snapRes);
                 const entry = {
                     source,
+                    fx: snapFx,
                     time: formatTimeHHMM(Date.now()),
                     red: [...state.red],
                     yellow: [...state.yellow],
@@ -3690,6 +4274,7 @@
                 const items = Array.isArray(state.battleHistory) ? state.battleHistory : [];
                 countEl.textContent = `(${items.length})`;
                 clearBtn.disabled = items.length === 0;
+                if (items.length === 0 && isBattleHistClearConfirming) clearBattleHistClearConfirm();
 
                 if (items.length === 0) {
                     listEl.innerHTML = '<div class="hist-empty">Nenhuma batalha salva ainda (gravado ao confirmar Rolar Tudo ou Resetar).</div>';
@@ -3709,7 +4294,10 @@
                         <div class="battle-hist-item">
                             <div class="battle-hist-top">
                                 <span>#${items.length - idx}${timeStr}</span>
-                                <span class="battle-hist-src ${badgeClass}">${badgeLabel}</span>
+                                <span style="display:inline-flex;align-items:center;gap:4px;">
+                                    ${item.fx && BATTLE_FX_META[item.fx] ? `<span class="battle-hist-fx">${BATTLE_FX_META[item.fx].label.split(' • ')[0]}</span>` : ''}
+                                    <span class="battle-hist-src ${badgeClass}">${badgeLabel}</span>
+                                </span>
                             </div>
                             <div class="battle-hist-main">
                                 <span><span class="battle-hist-atk">ATK [${formatDiceGroup(item.red)}]</span> vs <span class="battle-hist-def">DEF [${formatDiceGroup(item.yellow)}]</span></span>
@@ -4016,8 +4604,23 @@
             const btnBattleHistClear = document.getElementById('btn-battle-hist-clear');
             if (btnBattleHistClear) {
                 btnBattleHistClear.addEventListener('click', () => {
-                    clearAllConfirms();
+                    clearResetConfirm();
+                    clearRollAllConfirm();
+                    clearMatchEndConfirm();
                     if (!state.battleHistory || state.battleHistory.length === 0) return;
+
+                    if (!isBattleHistClearConfirming) {
+                        playSound('warn');
+                        isBattleHistClearConfirming = true;
+                        btnBattleHistClear.classList.add('btn-confirm-reset');
+                        btnBattleHistClear.textContent = 'Confirmar?';
+                        battleHistClearConfirmTimer = setTimeout(() => {
+                            clearBattleHistClearConfirm();
+                        }, 3000);
+                        return;
+                    }
+
+                    clearBattleHistClearConfirm();
                     playSound('clear');
                     state.battleHistory = [];
                     saveState();
@@ -4065,6 +4668,8 @@
             });
             document.getElementById('btn-audit').addEventListener('click', () => {
                 clearAllConfirms();
+                const _sm = document.getElementById('settings-modal');
+                if (_sm) _sm.classList.remove('open');
                 runAuditSimulation(auditBattles);
                 playSound('audit');
                 auditModal.classList.add('open');
@@ -4080,7 +4685,7 @@
                 if (e.target === auditModal) auditModal.classList.remove('open');
             });
 
-            // Modal de changelog (notas de versão)
+            // Modal de changelog (somente notas de versão)
             const changelogModal = document.getElementById('changelog-modal');
             const btnChangelog = document.getElementById('btn-changelog');
             if (btnChangelog && changelogModal) {
@@ -4089,6 +4694,53 @@
                     playSound('turn');
                     changelogModal.classList.add('open');
                 });
+                const changelogClose = document.getElementById('changelog-close');
+                if (changelogClose) {
+                    changelogClose.addEventListener('click', () => {
+                        changelogModal.classList.remove('open');
+                    });
+                }
+                changelogModal.addEventListener('click', (e) => {
+                    if (e.target === changelogModal) changelogModal.classList.remove('open');
+                });
+            }
+
+            // Modal de configurações (efeitos, demo, log e auditoria)
+            const settingsModal = document.getElementById('settings-modal');
+            const btnSettings = document.getElementById('btn-settings');
+            if (btnSettings && settingsModal) {
+                let demoTapHandler = null;
+                let demoActive = false;
+
+                function stopDemoSequence() {
+                    demoActive = false;
+                    if (demoTapHandler) {
+                        document.removeEventListener('pointerdown', demoTapHandler, true);
+                        demoTapHandler = null;
+                    }
+                }
+
+                const closeSettingsModal = () => {
+                    stopDemoSequence();
+                    settingsModal.classList.remove('open');
+                };
+
+                btnSettings.addEventListener('click', () => {
+                    clearAllConfirms();
+                    playSound('turn');
+                    updateBattleEffectsUI();
+                    updateDebugUI();
+                    settingsModal.classList.add('open');
+                });
+
+                const settingsClose = document.getElementById('settings-close');
+                if (settingsClose) {
+                    settingsClose.addEventListener('click', closeSettingsModal);
+                }
+                settingsModal.addEventListener('click', (e) => {
+                    if (e.target === settingsModal) closeSettingsModal();
+                });
+
                 const chkBattleFx = document.getElementById('chk-battle-effects');
                 if (chkBattleFx) {
                     chkBattleFx.addEventListener('change', () => {
@@ -4107,6 +4759,85 @@
                     });
                 }
                 updateBattleEffectsUI();
+
+                const DEMO_SCENARIOS = {
+                    blitzkrieg:  { red: [6, 6, 6], yellow: [1, 1, 1] },
+                    muralha:     { red: [1, 1, 1], yellow: [6, 6, 6] },
+                    fiasco:      { red: [1, 1, 1], yellow: [1, 1, 1] },
+                    massacre:    { red: [6, 5, 4], yellow: [3, 2, 1] },
+                    blindado:    { red: [2, 2, 1], yellow: [5, 4, 3] },
+                    esmagadora:  { red: [6, 6, 6], yellow: [1, null, null] },
+                    davi:        { red: [6, 5, 4], yellow: [6, null, null] },
+                    milagre:     { red: [6, 6, 6], yellow: [6, null, null] },
+                    humilhacao:  { red: [5, 4, 3], yellow: [6, null, null] },
+                    conquista:   { red: [5, 4, null], yellow: [3, 2, null] },
+                    trap_banker: { red: [6, 6, 6], yellow: [6, 6, 6] }
+                };
+
+                function runDemoScenario(kind, closeModal = true) {
+                    const sc = DEMO_SCENARIOS[kind];
+                    if (!sc) return;
+                    if (!state.battleEffectsEnabled) {
+                        state.battleEffectsEnabled = true;
+                        updateBattleEffectsUI();
+                    }
+                    if (closeModal) settingsModal.classList.remove('open');
+                    state.red = [...sc.red];
+                    state.yellow = [...sc.yellow];
+                    state.sorted = true;
+                    state.unsortedView = false;
+                    state.preSort = null;
+                    state.battleFxKind = null;
+                    state.battleResult = computeBattleResult(state.red, state.yellow);
+                    renderDice();
+                    triggerSpecialBattleEffect(kind, 60);
+                }
+
+                document.querySelectorAll('.btn-demo[data-demo]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        stopDemoSequence();
+                        runDemoScenario(btn.dataset.demo, true);
+                    });
+                });
+
+                const btnDemoAll = document.getElementById('btn-demo-all');
+                if (btnDemoAll) {
+                    btnDemoAll.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        stopDemoSequence();
+                        settingsModal.classList.remove('open');
+                        const keys = Object.keys(DEMO_SCENARIOS);
+                        let i = 0;
+                        demoActive = true;
+
+                        const showCurrent = () => {
+                            runDemoScenario(keys[i], false);
+                            i++;
+                            if (i >= keys.length) {
+                                stopDemoSequence();
+                                showToast('Último efeito da demo!');
+                            } else {
+                                showToast(`Toque na tela para o próximo (${i}/${keys.length})`);
+                            }
+                        };
+
+                        showCurrent();
+
+                        demoTapHandler = (ev) => {
+                            if (!demoActive) return;
+                            ev.preventDefault();
+                            ev.stopPropagation();
+                            showCurrent();
+                        };
+
+                        // Aguarda um instante para não capturar o próprio clique no botão
+                        setTimeout(() => {
+                            if (demoActive && demoTapHandler) {
+                                document.addEventListener('pointerdown', demoTapHandler, true);
+                            }
+                        }, 120);
+                    });
+                }
 
                 const chkDebug = document.getElementById('chk-debug-log');
                 if (chkDebug) {
@@ -4134,14 +4865,9 @@
                     });
                 }
                 updateDebugUI();
-
-                document.getElementById('changelog-close').addEventListener('click', () => {
-                    changelogModal.classList.remove('open');
-                });
-                changelogModal.addEventListener('click', (e) => {
-                    if (e.target === changelogModal) changelogModal.classList.remove('open');
-                });
             }
+
+            
 
             // Tela Cheia com fallback webkit
             const btnFullscreen = document.getElementById('btn-fullscreen');
