@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>War Companion - Batalha de Dados e Trocas (v2026.12.29-build0053)</title>
+    <title>War Companion - Batalha de Dados e Trocas (v2026.12.29-build0057)</title>
     <style>
         /* =========================================================
            RESET & VARIÁVEIS DE TEMA (DARK SLATE)
@@ -1636,6 +1636,342 @@
             color: var(--muted);
             font-size: 10px;
         }
+		
+		/* =========================================================
+           CALCULADORA DE REFORÇOS (BOTÃO + MODAL)
+           ========================================================= */
+        .btn-open-calc {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.92);
+            color: #e2e8f0;
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            border-radius: 14px;
+            padding: 11px 14px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            touch-action: manipulation;
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .btn-open-calc:hover {
+            background: #334155;
+            border-color: #38bdf8;
+        }
+
+        .btn-open-calc:active {
+            transform: scale(0.98);
+        }
+
+        .btn-open-calc-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-open-calc-tag {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #38bdf8;
+            background: rgba(14, 165, 233, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .calc-total-box {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(79, 70, 229, 0.22));
+            border: 1px solid rgba(56, 189, 248, 0.55);
+            border-radius: 14px;
+            padding: 12px 10px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .calc-total-lbl {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #bae6fd;
+        }
+
+        .calc-total-num {
+            font-size: 32px;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.1;
+            margin: 2px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .calc-total-breakdown {
+            font-size: 11px;
+            font-weight: 700;
+            color: #cbd5e1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .calc-section-lbl {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .calc-terr-row {
+            display: grid;
+            grid-template-columns: 44px 1fr 44px;
+            align-items: center;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 8px;
+            margin-bottom: 12px;
+        }
+
+        .calc-step-btn {
+            appearance: none;
+            -webkit-appearance: none;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid #475569;
+            background: #334155;
+            color: #f8fafc;
+            font-size: 18px;
+            font-weight: 900;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .calc-step-btn:active {
+            transform: scale(0.94);
+        }
+
+        .calc-terr-center {
+            text-align: center;
+        }
+
+        .calc-terr-count {
+            font-size: 20px;
+            font-weight: 900;
+            color: #f8fafc;
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .calc-terr-sub {
+            font-size: 10px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .calc-continents-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .calc-cont-btn {
+            appearance: none;
+            -webkit-appearance: none;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 8px 9px;
+            color: #cbd5e1;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            touch-action: manipulation;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .calc-cont-btn span.bonus {
+            font-weight: 900;
+            color: #94a3b8;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .calc-cont-btn.active {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(52, 211, 153, 0.8);
+            color: #ecfdf5;
+        }
+
+        .calc-cont-btn.active span.bonus {
+            color: #34d399;
+        }
+
+        .calc-trade-box {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 9px 10px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .calc-trade-box.checked {
+            border-color: rgba(250, 204, 21, 0.65);
+            background: rgba(133, 77, 14, 0.22);
+        }
+
+        .calc-trade-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #e2e8f0;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .calc-trade-label input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #eab308;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .calc-trade-val {
+            font-size: 12px;
+            font-weight: 900;
+            color: #facc15;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        /* =========================================================
+           OVERLAY DRAMÁTICO DE EFEITO ESPECIAL SOBRE O RESULTADO
+           ========================================================= */
+        .battle-fx-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 25;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        .battle-fx-overlay.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .battle-fx-card {
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 2px solid rgba(250, 204, 21, 0.85);
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+            transform: scale(0.92);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+        }
+
+        .battle-fx-overlay.show .battle-fx-card {
+            transform: scale(1);
+        }
+
+        .battle-fx-kicker {
+            font-size: 9px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--fx-accent, #facc15);
+            margin-bottom: 2px;
+        }
+
+        .battle-fx-heading {
+            font-size: 18px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #ffffff;
+            line-height: 1.15;
+        }
+
+        .battle-fx-desc {
+            margin-top: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #e2e8f0;
+            line-height: 1.25;
+        }
+
+        /* Cores temáticas por efeito */
+        .battle-fx-card.theme-red {
+            --fx-accent: #f87171;
+            border-color: rgba(248, 113, 113, 0.95);
+            background: linear-gradient(180deg, rgba(127, 29, 29, 0.92), rgba(15, 23, 42, 0.96));
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8), 0 0 32px rgba(239, 68, 68, 0.45);
+        }
+
+        .battle-fx-card.theme-gold {
+            --fx-accent: #fde047;
+            border-color: rgba(250, 204, 21, 0.95);
+            background: linear-gradient(180deg, rgba(133, 77, 14, 0.92), rgba(15, 23, 42, 0.96));
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8), 0 0 32px rgba(234, 179, 8, 0.45);
+        }
+
+        .battle-fx-card.theme-cyan {
+            --fx-accent: #38bdf8;
+            border-color: rgba(56, 189, 248, 0.95);
+            background: linear-gradient(180deg, rgba(12, 74, 110, 0.92), rgba(15, 23, 42, 0.96));
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8), 0 0 32px rgba(14, 165, 233, 0.45);
+        }
+
+        .battle-fx-card.theme-emerald {
+            --fx-accent: #34d399;
+            border-color: rgba(52, 211, 153, 0.95);
+            background: linear-gradient(180deg, rgba(6, 78, 59, 0.92), rgba(15, 23, 42, 0.96));
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8), 0 0 32px rgba(16, 185, 129, 0.45);
+        }
+
+        .battle-fx-card.theme-purple {
+            --fx-accent: #c084fc;
+            border-color: rgba(192, 132, 252, 0.95);
+            background: linear-gradient(180deg, rgba(88, 28, 135, 0.92), rgba(15, 23, 42, 0.96));
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8), 0 0 32px rgba(168, 85, 247, 0.45);
+        }
 
         /* =========================================================
            TOAST FIXO INFERIOR (NUNCA MOVE O LAYOUT)
@@ -1880,7 +2216,7 @@
             color: #fecaca;
             border: 1px solid rgba(248, 113, 113, 0.8);
         }
-        .result-special-pill.trap-banker {
+        .result-special-pill.stalingrado {
             background: linear-gradient(90deg, rgba(245, 158, 11, 0.28), rgba(15, 23, 42, 0.9));
             color: #fde68a;
             border: 1px solid rgba(251, 191, 36, 0.85);
@@ -2032,13 +2368,13 @@
             30%      { transform: scale(1.06); filter: brightness(1.3); box-shadow: 0 0 0 3px #f59e0b, 0 0 22px rgba(245, 158, 11, 0.9); }
             60%      { transform: scale(0.98); filter: brightness(1.1); }
         }
-        .result-banner.fx-trap-banker {
+        .result-banner.fx-stalingrado {
             border-color: rgba(251, 191, 36, 0.95);
             background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(69, 26, 3, 0.58));
             box-shadow: inset 0 0 22px rgba(245, 158, 11, 0.28), 0 0 24px rgba(245, 158, 11, 0.45);
             animation: bannerShake 0.45s ease-in-out, bannerFlashGold 1.2s ease-out;
         }
-        .result-banner.fx-trap-banker::before {
+        .result-banner.fx-stalingrado::before {
             content: '';
             position: absolute;
             inset: 0;
@@ -2051,7 +2387,7 @@
             transform-origin: top;
             animation: vaultSlam 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
-        .result-banner.fx-trap-banker::after {
+        .result-banner.fx-stalingrado::after {
             content: '';
             position: absolute;
             top: -20%;
@@ -2061,7 +2397,7 @@
             pointer-events: none;
             animation: vaultScan 0.95s 0.18s ease-out forwards;
         }
-        .die.trap-banker-die {
+        .die.stalingrado-die {
             animation: trapDiePulse 0.9s ease-in-out;
         }
 
@@ -2147,7 +2483,7 @@
                 </div>
                 <div class="brand-text">
                     <h1>War Companion</h1>
-                    <p>Batalha de Dados • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.29-build0053</button></p>
+                    <p>Batalha de Dados • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.29-build0057</button></p>
                 </div>
             </div>
             <div class="header-actions">
@@ -2229,6 +2565,15 @@
                 </div>
                 <div id="result-summary" class="result-capsules"></div>
                 <div class="result-sub">Maior × Maior • Empate favorece a Defesa</div>
+
+                <!-- Overlay de Efeito Especial sobre o Resultado da Batalha -->
+                <div id="battle-fx-overlay" class="battle-fx-overlay" aria-live="polite">
+                    <div id="battle-fx-card" class="battle-fx-card">
+                        <div id="battle-fx-kicker" class="battle-fx-kicker">Efeito Especial</div>
+                        <div id="battle-fx-heading" class="battle-fx-heading">BLINDADO</div>
+                        <div id="battle-fx-desc" class="battle-fx-desc">3 sucessos da defesa</div>
+                    </div>
+                </div>
             </div>
 
             <div class="battle-history-bar">
@@ -2278,6 +2623,26 @@
                 <div id="hist-chips" class="hist-chips"></div>
             </div>
         </section>
+
+		<!-- BOTÃO PARA ABRIR CALCULADORA DE REFORÇOS -->
+        <button id="btn-open-calc" type="button" class="btn-open-calc">
+            <span class="btn-open-calc-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="2" width="16" height="20" rx="2"/>
+                    <line x1="8" y1="6" x2="16" y2="6"/>
+                    <line x1="8" y1="10" x2="8" y2="10.01"/>
+                    <line x1="12" y1="10" x2="12" y2="10.01"/>
+                    <line x1="16" y1="10" x2="16" y2="10.01"/>
+                    <line x1="8" y1="14" x2="8" y2="14.01"/>
+                    <line x1="12" y1="14" x2="12" y2="14.01"/>
+                    <line x1="16" y1="14" x2="16" y2="14.01"/>
+                    <line x1="8" y1="18" x2="12" y2="18"/>
+                    <line x1="16" y1="18" x2="16" y2="18.01"/>
+                </svg>
+                Calculadora de Reforços
+            </span>
+            <span class="btn-open-calc-tag">Abrir</span>
+        </button>
 
         <!-- CARD: INFORMAÇÕES DA PARTIDA ATUAL -->
         <section class="match-card" aria-label="Informações da Partida Atual">
@@ -2380,6 +2745,22 @@
             <p style="margin-bottom:6px;">Histórico de alterações do <strong>War Companion</strong>.</p>
             <div class="modal-body-scroll">
                 <div class="changelog-list" style="max-height:55dvh;">
+                <div class="changelog-item">
+                    <strong>v2026.12.29-build0057</strong>
+                    Criado funcionalidade <strong>Calculadora de Reforços</strong>. Corrigido disparo repetido de efeitos ao reordenar, isolamento do Modo Demonstração para não sobrescrever dados salvos, simetria na regra da <strong>Muralha Divina (111×666)</strong>, texto <strong>Ordenado ✓</strong> no botão e fechamento de modais com a tecla <code>Esc</code>.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.29-build0056</strong>
+                    Efeito <strong>Bunker Trap</strong> renomeado para <strong>Estalingrado</strong> em todo o código, com migração automática de estados salvos antigos.
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.29-build0055</strong>
+                    Corrigido o nome do efeito para <strong>Estalingrado</strong> em todo o código, com migração automática de estados salvos antigos (<code>trap_banker</code> / <code>banker_trap</code>).
+                </div>
+                <div class="changelog-item">
+                    <strong>v2026.12.29-build0054</strong>
+                    Padronizado o nome do efeito para <strong>Estalingrado</strong> (classes CSS <code>stalingrado</code> / <code>stalingrado-die</code>, chave <code>stalingrado</code>, sons, vibração, demo e textos), com migração automática de estado salvo antigo.
+                </div>
                 <div class="changelog-item">
                     <strong>v2026.12.29-build0053</strong>
                     Corrigido o bug visual em que classes CSS de efeitos anteriores (como borda amarela de <strong>Blindado</strong> ou fundo de <strong>Massacre</strong>) permaneciam no quadro de resultado da batalha quando o novo resultado não tinha efeito especial.
@@ -2577,7 +2958,7 @@
                 <div class="debug-box">
                     <label class="debug-toggle" for="chk-battle-effects">
                         <input id="chk-battle-effects" type="checkbox">
-                        <span>Efeito de batalha (Massacre / Blindado)</span>
+                        <span>Efeitos especiais de batalha</span>
                     </label>
                 </div>
 
@@ -2588,17 +2969,23 @@
                     </div>
                     <div class="demo-grid">
                         <button type="button" class="btn-demo all" id="btn-demo-all">▶ Demo: Tudo (toque para avançar)</button>
+
                         <button type="button" class="btn-demo" data-demo="blitzkrieg">Blitzkrieg (666×111)</button>
                         <button type="button" class="btn-demo" data-demo="muralha">Muralha (111×666)</button>
-                        <button type="button" class="btn-demo" data-demo="fiasco">Fiasco (111×111)</button>
+                        
                         <button type="button" class="btn-demo" data-demo="massacre">Massacre (3/3 ATK)</button>
                         <button type="button" class="btn-demo" data-demo="blindado">Blindado (3/3 DEF)</button>
+                        
                         <button type="button" class="btn-demo" data-demo="esmagadora">Esmagadora (666×1)</button>
-                        <button type="button" class="btn-demo" data-demo="davi">Davi×Golias (1×3)</button>
                         <button type="button" class="btn-demo" data-demo="milagre">Milagre (666×6)</button>
+                        
+                        <button type="button" class="btn-demo" data-demo="davi">Davi×Golias (6×543)</button>
                         <button type="button" class="btn-demo" data-demo="humilhacao">Humilhação (543×6)</button>
+                        
+                        <button type="button" class="btn-demo" data-demo="stalingrado">Estalingrado (666×666)</button>
+                        <button type="button" class="btn-demo" data-demo="fiasco">Fiasco (111×111)</button>
+                        
                         <button type="button" class="btn-demo" data-demo="conquista">Conquista (54×32)</button>
-                        <button type="button" class="btn-demo" data-demo="trap_banker">Trap Banker (666×666)</button>
                     </div>
                 </div>
 
@@ -2633,14 +3020,78 @@
         </div>
     </div>
 
+	<!-- Modal da Calculadora de Reforços -->
+    <div id="calc-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="calc-title">
+        <div class="modal-box">
+            <h3 id="calc-title">Calculadora de Reforços</h3>
+            <p style="margin-bottom:10px;">Calcule os exércitos recebidos no início da rodada.</p>
+
+            <div class="calc-total-box">
+                <div class="calc-total-lbl">Total a distribuir</div>
+                <div id="calc-total-val" class="calc-total-num">3</div>
+                <div id="calc-breakdown" class="calc-total-breakdown">3 territórios (mín. 3)</div>
+            </div>
+
+            <div class="calc-section-lbl">
+                <span>Territórios dominados</span>
+                <span id="calc-terr-bonus">+3 exércitos</span>
+            </div>
+            <div class="calc-terr-row">
+                <button id="btn-calc-terr-dec" type="button" class="calc-step-btn" aria-label="Diminuir territórios">−</button>
+                <div class="calc-terr-center">
+                    <div id="calc-terr-count" class="calc-terr-count">6</div>
+                    <div class="calc-terr-sub">÷ 2 (mínimo 3)</div>
+                </div>
+                <button id="btn-calc-terr-inc" type="button" class="calc-step-btn" aria-label="Aumentar territórios">+</button>
+            </div>
+
+            <div class="calc-section-lbl">
+                <span>Continentes completos</span>
+                <span id="calc-cont-bonus">+0</span>
+            </div>
+            <div class="calc-continents-grid">
+                <button type="button" class="calc-cont-btn" data-cont="asia" data-bonus="7"><span>Ásia</span><span class="bonus">+7</span></button>
+                <button type="button" class="calc-cont-btn" data-cont="na" data-bonus="5"><span>Am. Norte</span><span class="bonus">+5</span></button>
+                <button type="button" class="calc-cont-btn" data-cont="eu" data-bonus="5"><span>Europa</span><span class="bonus">+5</span></button>
+                <button type="button" class="calc-cont-btn" data-cont="af" data-bonus="3"><span>África</span><span class="bonus">+3</span></button>
+                <button type="button" class="calc-cont-btn" data-cont="sa" data-bonus="2"><span>Am. Sul</span><span class="bonus">+2</span></button>
+                <button type="button" class="calc-cont-btn" data-cont="oc" data-bonus="2"><span>Oceania</span><span class="bonus">+2</span></button>
+            </div>
+
+            <div id="calc-trade-box" class="calc-trade-box">
+                <label class="calc-trade-label" for="chk-calc-trade">
+                    <input id="chk-calc-trade" type="checkbox">
+                    <span>Incluir troca atual (<span id="calc-trade-num">#1</span>)</span>
+                </label>
+                <span id="calc-trade-val" class="calc-trade-val">+4</span>
+            </div>
+
+            <div class="modal-actions">
+                <button id="calc-close" type="button" class="btn btn-secondary" style="padding:10px;font-size:13px;">Fechar</button>
+                <button id="calc-apply" type="button" class="btn btn-primary" style="padding:10px;font-size:13px;">Concluir</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         (() => {
             'use strict';
 
+            const APP_VERSION = 'v2026.12.29-build0057';
             const STORAGE_KEY = 'war_companion_v2';
             const HOLD_UNLOCK_MS = 650;
             const BATTLE_HISTORY_LIMIT = 20;
             const DEBUG_LOG_LIMIT = 150;
+			
+			window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) {
+                    const openModals = document.querySelectorAll('.modal-backdrop.open');
+                    if (openModals.length > 0) {
+                        e.preventDefault();
+                        openModals.forEach(m => m.classList.remove('open'));
+                    }
+                }
+            }, true);
 
             // Posições exatas (linha, coluna) no grid 3x3 para os pontinhos de 1 a 6
             const PIP_COORDS = {
@@ -2806,7 +3257,7 @@
                 const items = Array.isArray(state.debugLog) ? state.debugLog : [];
                 if (items.length === 0) return;
                 const lines = [
-                    `War Companion v2026.12.29-build0053 - Log de ações (${items.length} eventos, mais recente primeiro)`,
+                    `War Companion ${APP_VERSION} - Log de ações (${items.length} eventos, mais recente primeiro)`,
                     `Estado atual: red=[${state.red.join(',')}] yellow=[${state.yellow.join(',')}] sorted=${state.sorted} hasPreSort=${Boolean(state.preSort)} hasResult=${Boolean(state.battleResult)}`,
                     '---'
                 ];
@@ -2886,6 +3337,20 @@
                     })
                     .filter(Boolean);
             }
+            
+            const BATTLE_FX_META = {
+                blitzkrieg:  { label: 'Blitzkrieg • 666 VS 111', pillClass: 'blitzkrieg', bannerClass: 'fx-blitzkrieg', sound: 'blitzkrieg', toast: 'BLITZKRIEG! TUDO contra NADA!' },
+                muralha:     { label: 'Muralha Divina • 111 vs 666', pillClass: 'muralha', bannerClass: 'fx-muralha', sound: 'muralha', toast: 'MURALHA DIVINA! Defesa perfeita!' },
+                massacre:    { label: 'Massacre • 3 ATK', pillClass: 'massacre', bannerClass: 'fx-massacre', sound: 'massacre', toast: 'MASSACRE! Ataque de sucesso!' },
+                blindado:    { label: 'Blindado • 3 DEF', pillClass: 'blindado', bannerClass: 'fx-blindado', sound: 'blindado', toast: 'BLINDADO! Defesa de sucesso!' },
+                esmagadora:  { label: 'Conquista Esmagadora • 666 vs 1', pillClass: 'esmagadora', bannerClass: 'fx-esmagadora', sound: 'esmagadora', toast: 'CONQUISTA ESMAGADORA! Ataque sem pena!' },
+                milagre:     { label: 'Milagre no Empate', pillClass: 'milagre', bannerClass: 'fx-milagre', sound: 'milagre', toast: 'MILAGRE NO EMPATE! Defesa segurou o 6!' },
+                davi:        { label: 'Davi × Golias', pillClass: 'davi', bannerClass: 'fx-davi', sound: 'davi', toast: 'DAVI × GOLIAS! O solitário venceu!' },
+                humilhacao:  { label: 'Humilhação', pillClass: 'humilhacao', bannerClass: 'fx-humilhacao', sound: 'humilhacao', toast: 'HUMILHAÇÃO! Isso foi uma investida?!' },
+                stalingrado: { label: 'Estalingrado • 666×666', pillClass: 'stalingrado', bannerClass: 'fx-stalingrado', sound: 'stalingrado', toast: 'ESTALINGRADO! Cerco de ferro — ninguém recua no 666×666!' },
+                fiasco:      { label: 'Fiasco Coletivo • 1×1', pillClass: 'fiasco', bannerClass: 'fx-fiasco', sound: 'fiasco', toast: 'FIASCO COLETIVO! Batalha de tapas?!' },
+                conquista:   { label: 'Conquista', pillClass: 'conquista', bannerClass: 'fx-conquista', sound: 'conquista', toast: 'CONQUISTA! O ataque avançou!' },
+            };
 
             function loadState() {
                 try {
@@ -2936,9 +3401,10 @@
                         defLoss: rawRes.defLoss,
                         duelsCount: rawRes.duelsCount
                     } : null;
-                    const validFxKinds = ['massacre', 'blindado', 'blitzkrieg', 'muralha', 'fiasco', 'esmagadora', 'davi', 'milagre', 'humilhacao', 'conquista', 'trap_banker'];
-                    const battleFxKind = validFxKinds.includes(parsed.battleFxKind)
-                        ? parsed.battleFxKind
+                    const validFxKinds = ['massacre', 'blindado', 'blitzkrieg', 'muralha', 'fiasco', 'esmagadora', 'davi', 'milagre', 'humilhacao', 'conquista', 'stalingrado'];
+                    const rawFx = (parsed.battleFxKind === 'trap_banker' || parsed.battleFxKind === 'banker_trap' || parsed.battleFxKind === 'bunker_trap') ? 'stalingrado' : parsed.battleFxKind;
+                    const battleFxKind = validFxKinds.includes(rawFx)
+                        ? rawFx
                         : null;
 					const debugLogEnabled = Boolean(parsed.debugLogEnabled);
                     const debugLog = Array.isArray(parsed.debugLog)
@@ -3153,7 +3619,7 @@
                         playTone(220, 110, 0.18, 'sawtooth', 0.06, 0);
                         playTone(146.83, 82.41, 0.26, 'triangle', 0.08, 0.1);
                         break;
-                    case 'trap_banker':
+                    case 'stalingrado':
                         // Clink metálico duplo de cofre + fechamento grave
                         playTone(880, 1174.66, 0.06, 'triangle', 0.065, 0);
                         playTone(1046.5, 1396.91, 0.07, 'triangle', 0.065, 0.08);
@@ -3233,7 +3699,7 @@
 				milagre: [35, 30, 55, 30, 90],
 				conquista: [25, 20, 40],
 				humilhacao: [45, 35, 45, 35, 45],
-				trap_banker: [30, 40, 75],
+				stalingrado: [30, 40, 75],
 				audit: [12, 20, 12]
 			};
 
@@ -3638,85 +4104,63 @@
 
             let specialFxTimer = null;
 
-            const BATTLE_FX_META = {
-                blitzkrieg:  { label: 'Blitzkrieg • 666 VS 111', pillClass: 'blitzkrieg', bannerClass: 'fx-blitzkrieg', sound: 'blitzkrieg', toast: 'BLITZKRIEG! 6-6-6 contra 1-1-1!' },
-                muralha:     { label: 'Muralha Divina • 666 DEF', pillClass: 'muralha', bannerClass: 'fx-muralha', sound: 'muralha', toast: 'MURALHA DIVINA! Defesa 6-6-6!' },
-                fiasco:      { label: 'Fiasco Coletivo • 1×1', pillClass: 'fiasco', bannerClass: 'fx-fiasco', sound: 'fiasco', toast: 'FIASCO COLETIVO! 1-1-1 em ambos os lados' },
-                massacre:    { label: 'Massacre • 3/3 ATK', pillClass: 'massacre', bannerClass: 'fx-massacre', sound: 'massacre', toast: 'MASSACRE! 3 sucessos do ataque' },
-                blindado:    { label: 'Blindado • 3/3 DEF', pillClass: 'blindado', bannerClass: 'fx-blindado', sound: 'blindado', toast: 'BLINDADO! 3 sucessos da defesa' },
-                esmagadora:  { label: 'Conquista Esmagadora', pillClass: 'esmagadora', bannerClass: 'fx-esmagadora', sound: 'esmagadora', toast: 'CONQUISTA ESMAGADORA! Ataque avassalador' },
-                davi:        { label: 'Davi × Golias', pillClass: 'davi', bannerClass: 'fx-davi', sound: 'davi', toast: 'DAVI × GOLIAS! O solitário venceu!' },
-                milagre:     { label: 'Milagre no Empate', pillClass: 'milagre', bannerClass: 'fx-milagre', sound: 'milagre', toast: 'MILAGRE NO EMPATE! Defesa segurou no 6!' },
-                conquista:   { label: 'Conquista', pillClass: 'conquista', bannerClass: 'fx-conquista', sound: 'conquista', toast: 'CONQUISTA! O ataque avançou!' },
-                humilhacao:  { label: 'Humilhação', pillClass: 'humilhacao', bannerClass: 'fx-humilhacao', sound: 'humilhacao', toast: 'HUMILHAÇÃO! Ataque maior perdeu o duelo' },
-                trap_banker: { label: 'Trap Banker • 666×666', pillClass: 'trap-banker', bannerClass: 'fx-trap-banker', sound: 'trap_banker', toast: 'TRAP BANKER! Cofre trancado — a casa sempre vence!' }
-            };
-
-            function isSequence3(vals) {
-                if (!vals.every(v => Number.isInteger(v))) return false;
-                const s = [...vals].sort((a, b) => b - a);
-                return (s[0] - s[1] === 1 && s[1] - s[2] === 1);
-            }
-
             function getSpecialOutcome(res) {
-                if (!res || res.duelsCount < 1 || !Array.isArray(res.duels)) return null;
-                const redVals = state.red.filter(v => v !== null);
-                const yellowVals = state.yellow.filter(v => v !== null);
-                if (redVals.length === 0 || yellowVals.length === 0) return null;
+				if (!res || res.duelsCount < 1 || !Array.isArray(res.duels)) return null;
+				const redVals = state.red.filter(v => v !== null);
+				const yellowVals = state.yellow.filter(v => v !== null);
+				if (redVals.length === 0 || yellowVals.length === 0) return null;
 
-                const rAll6 = redVals.every(v => v === 6);
-                const yAll6 = yellowVals.every(v => v === 6);
-                const rAll1 = redVals.every(v => v === 1);
-                const yAll1 = yellowVals.every(v => v === 1);
-                const rMax = Math.max(...redVals);
-                const yMax = Math.max(...yellowVals);
+				const rAll6 = redVals.every(v => v === 6);
+				const yAll6 = yellowVals.every(v => v === 6);
+				const rAll1 = redVals.every(v => v === 1);
+				const yAll1 = yellowVals.every(v => v === 1);
+				const rMax = Math.max(...redVals);
+				const yMax = Math.max(...yellowVals);
 
-                // Trap Banker: 666 x 666 (cofre trancado, empate favorece a defesa)
-                if (redVals.length === 3 && yellowVals.length === 3 && rAll6 && yAll6) return 'trap_banker';
+				// 1. LENDÁRIOS (3x3 exatos / mínimo 4 dados no Fiasco)
+				if (redVals.length === 3 && yellowVals.length === 3 && rAll6 && yAll6) return 'stalingrado';
+				if (rAll1 && yAll1 && (redVals.length + yellowVals.length >= 4)) return 'fiasco';
+				if (redVals.length === 3 && yellowVals.length === 3 && rAll6 && yAll1) return 'blitzkrieg';
+				if (redVals.length === 3 && yellowVals.length === 3 && yAll6 && rAll1) return 'muralha';
 
-                // Todos os dados na mesa são 1 (qualquer proporção: 3x3, 3x1, 1x1...)
-                if (rAll1 && yAll1) return 'fiasco';
+				// 2. SITUACIONAIS DE DESTAQUE
+				// Conquista Esmagadora (ataque maior vence todos os duelos contra 2+ dados com 6 vs <=2)
+				if (redVals.length > yellowVals.length && yellowVals.length >= 2 && res.atkLoss === 0 && res.defLoss === res.duelsCount) {
+					if (rMax === 6 && yMax <= 2) return 'esmagadora';
+				}
 
-                // Blitzkrieg / Muralha Divina (3x3 ou 3 dados de 6 vs 1-2 dados de 1)
-                if (redVals.length === 3 && yellowVals.length === 3 && rAll6 && yAll1) return 'blitzkrieg';
-                if (yellowVals.length === 3 && yAll6 && rAll1) return 'muralha';
+				// Milagre no Empate (defesa em desvantagem empata no 6 e não perde nada)
+				if (yellowVals.length < redVals.length && res.defLoss === 0 && res.duels.some(d => d && d.isTie && d.r === 6 && d.y === 6)) {
+					return 'milagre';
+				}
 
-                // Conquista Esmagadora (ataque maior com diferença absurda no duelo)
-                if (redVals.length > yellowVals.length && res.atkLoss === 0 && res.defLoss === res.duelsCount) {
-                    if (rMax === 6 && yMax <= 2) return 'esmagadora';
-                }
+				// Davi x Golias (1 dado vencendo 2 ou 3 dados, com pelo menos um 6 na mesa)
+				if ((redVals.length === 1 && yellowVals.length >= 2 && res.defLoss === 1 && res.atkLoss === 0) ||
+					(yellowVals.length === 1 && redVals.length >= 2 && res.atkLoss === 1 && res.defLoss === 0)) {
+					if (yMax === 6 || rMax === 6) return 'davi';
+				}
 
-                // Milagre no Empate (defesa em desvantagem empata no 6)
-                if (yellowVals.length < redVals.length && res.defLoss === 0 && res.duels.some(d => d && d.isTie && d.r === 6 && d.y === 6)) {
-                    return 'milagre';
-                }
+				// Humilhação (ataque em vantagem numérica perde todos os duelos contra 2+ dados)
+				if (redVals.length > yellowVals.length && yellowVals.length >= 2 && res.defLoss === 0 && res.atkLoss === res.duelsCount) {
+					return 'humilhacao';
+				}
 
-                // Davi x Golias (1 dado vencendo 2 ou 3 dados)
-                if ((redVals.length === 1 && yellowVals.length >= 2 && res.defLoss === 1 && res.atkLoss === 0) ||
-                    (yellowVals.length === 1 && redVals.length >= 2 && res.atkLoss === 1 && res.defLoss === 0)) {
-                    if (yMax === 6 || rMax === 6) return 'davi';
-                }
+				// 3. VITÓRIAS LIMPAS EM BATALHA COMPLETA (3x3)
+				if (res.duelsCount === 3 && redVals.length === 3 && yellowVals.length === 3 && res.atkLoss === 0 && res.defLoss === 3) {
+					return 'massacre';
+				}
+				if (res.duelsCount === 3 && redVals.length === 3 && yellowVals.length === 3 && res.atkLoss === 3 && res.defLoss === 0) {
+					return 'blindado';
+				}
 
-                // Humilhação (ataque em vantagem numérica perde todos os duelos)
-                if (redVals.length > yellowVals.length && res.defLoss === 0 && res.atkLoss === res.duelsCount) {
-                    return 'humilhacao';
-                }
+				// 4. PADRÃO DE AVANÇO
+				if (yellowVals.length > 0 && res.defLoss === yellowVals.length) {
+					return 'conquista';
+				}
 
-                // Massacre / Blindado (somente em batalha 3x3 completa)
-                if (res.duelsCount === 3 && redVals.length === 3 && yellowVals.length === 3 && res.atkLoss === 0 && res.defLoss === 3) {
-                    return 'massacre';
-                }
-                if (res.duelsCount === 3 && redVals.length === 3 && yellowVals.length === 3 && res.atkLoss === 3 && res.defLoss === 0) {
-                    return 'blindado';
-                }
+				return null;
+			}
 
-                // Última opção: Conquista (quando o ataque elimina todos os dados da defesa e não caiu em nenhum efeito acima)
-                if (yellowVals.length > 0 && res.defLoss === yellowVals.length) {
-                    return 'conquista';
-                }
-
-                return null;
-            }
 
             function createCrackOverlay(color) {
                 const ns = 'http://www.w3.org/2000/svg';
@@ -3765,7 +4209,9 @@
                 });
                 if (!kind || !state.battleEffectsEnabled) return;
 
-                const targetColor = kind === 'massacre' ? 'yellow' : (kind === 'blindado' ? 'red' : null);
+                const targetColor = (kind === 'massacre' || kind === 'blitzkrieg' || kind === 'esmagadora')
+                    ? 'yellow'
+                    : (kind === 'blindado' || kind === 'muralha' ? 'red' : null);
                 if (!targetColor) return;
 
                 document.querySelectorAll(`.die.${targetColor}`).forEach((d, idx) => {
@@ -3774,8 +4220,61 @@
                     d.style.animationDelay = `${idx * 55}ms`;
                 });
             }
+            
+            let fxOverlayTimer = null;
 
-            function triggerSpecialBattleEffect(kind, delayMs = 0) {
+            const BATTLE_FX_THEME = {
+                blitzkrieg: 'theme-red',
+                massacre: 'theme-red',
+                esmagadora: 'theme-red',
+                conquista: 'theme-red',
+                muralha: 'theme-gold',
+                blindado: 'theme-gold',
+                fiasco: 'theme-gold',
+                stalingrado: 'theme-gold',
+                davi: 'theme-cyan',
+                milagre: 'theme-emerald',
+                humilhacao: 'theme-purple'
+            };
+
+            function hideBattleFxOverlay() {
+                if (fxOverlayTimer) {
+                    clearTimeout(fxOverlayTimer);
+                    fxOverlayTimer = null;
+                }
+                const overlay = document.getElementById('battle-fx-overlay');
+                if (overlay) overlay.classList.remove('show');
+            }
+
+            function showBattleFxOverlay(kind, meta, durationMs = 2400) {
+                const overlay = document.getElementById('battle-fx-overlay');
+                const card = document.getElementById('battle-fx-card');
+                const kicker = document.getElementById('battle-fx-kicker');
+                const heading = document.getElementById('battle-fx-heading');
+                const desc = document.getElementById('battle-fx-desc');
+                if (!overlay || !card || !meta) return;
+
+                hideBattleFxOverlay();
+
+                const parts = meta.label.split(' • ');
+                kicker.textContent = parts[1] || 'Evento de Batalha';
+                heading.textContent = parts[0];
+                const toastParts = meta.toast.split('! ');
+                desc.textContent = toastParts[1] || meta.toast;
+
+                card.className = `battle-fx-card ${BATTLE_FX_THEME[kind] || 'theme-gold'}`;
+                void overlay.offsetWidth;
+                overlay.classList.add('show');
+
+                fxOverlayTimer = setTimeout(hideBattleFxOverlay, durationMs);
+            }
+
+            const fxOverlayEl = document.getElementById('battle-fx-overlay');
+            if (fxOverlayEl) {
+                fxOverlayEl.addEventListener('pointerdown', hideBattleFxOverlay);
+            }
+
+            function triggerSpecialBattleEffect(kind, delayMs = 0, persist = true) {
                 if (!kind || !state.battleEffectsEnabled) return;
                 if (specialFxTimer) {
                     clearTimeout(specialFxTimer);
@@ -3787,9 +4286,9 @@
                     if (!banner || !pill) return;
 
                     state.battleFxKind = kind;
-                    saveState();
+                    if (persist) saveState();
 
-                    banner.classList.remove('fx-massacre', 'fx-blindado', 'fx-blitzkrieg', 'fx-muralha', 'fx-fiasco', 'fx-esmagadora', 'fx-davi', 'fx-milagre', 'fx-humilhacao', 'fx-conquista', 'fx-trap-banker');
+                    banner.classList.remove('fx-massacre', 'fx-blindado', 'fx-blitzkrieg', 'fx-muralha', 'fx-fiasco', 'fx-esmagadora', 'fx-davi', 'fx-milagre', 'fx-humilhacao', 'fx-conquista', 'fx-stalingrado');
                     pill.className = 'result-special-pill show';
                     void banner.offsetWidth;
 
@@ -3798,7 +4297,7 @@
                         pill.textContent = meta.label;
                         pill.classList.add(meta.pillClass);
                         banner.classList.add(meta.bannerClass);
-                        if (kind === 'massacre' || kind === 'blitzkrieg') {
+                        if (kind === 'massacre' || kind === 'blitzkrieg' || kind === 'esmagadora') {
                             document.querySelectorAll('.die.red').forEach((d, idx) => {
                                 d.classList.remove('massacre-die');
                                 void d.offsetWidth;
@@ -3814,16 +4313,16 @@
                             applyCrackedDice('blindado');
                         } else if (kind === 'blindado') {
                             applyCrackedDice('blindado');
-                        } else if (kind === 'trap_banker') {
+                        } else if (kind === 'stalingrado') {
                             document.querySelectorAll('.die.red, .die.yellow').forEach((d, idx) => {
-                                d.classList.remove('trap-banker-die');
+                                d.classList.remove('stalingrado-die');
                                 void d.offsetWidth;
-                                setTimeout(() => d.classList.add('trap-banker-die'), idx * 55);
+                                setTimeout(() => d.classList.add('stalingrado-die'), idx * 55);
                             });
                             applyCrackedDice('blindado');
                         }
                         playSound(meta.sound);
-                        showToast(meta.toast);
+                        showBattleFxOverlay(kind, meta, 4_000);
                     }
                     specialFxTimer = null;
                 };
@@ -3850,33 +4349,30 @@
                     def: [false, false, false]
                 };
 
+                const displayRed = (isUnsortedView && state.preSort) ? state.preSort.red : state.red;
+                const displayYellow = (isUnsortedView && state.preSort) ? state.preSort.yellow : state.yellow;
+
                 for (let i = 0; i < 3; i++) {
-                    const r = state.red[i];
-                    const y = state.yellow[i];
+                    const r = displayRed[i];
+                    const y = displayYellow[i];
 
                     let redOutcome = '';
                     let yellowOutcome = '';
                     let badgeClass = 'duel-badge';
                     let badgeText = 'vs';
 
-                    const d = lockedResult && lockedResult.duels ? lockedResult.duels[i] : null;
+                    const d = (!isUnsortedView && lockedResult && lockedResult.duels) ? lockedResult.duels[i] : null;
                     if (d) {
                         if (d.atkWon) {
                             badgeClass = 'duel-badge atk-win';
                             badgeText = `${d.r}×${d.y}\nATK`;
+                            redOutcome = 'win';
+                            yellowOutcome = 'loss';
                         } else {
                             badgeClass = 'duel-badge def-win';
                             badgeText = d.isTie ? `${d.r}×${d.y}\nEMP` : `${d.r}×${d.y}\nDEF`;
-                        }
-
-                        if (!isUnsortedView) {
-                            if (d.atkWon) {
-                                redOutcome = 'win';
-                                yellowOutcome = 'loss';
-                            } else {
-                                yellowOutcome = 'win';
-                                redOutcome = 'loss';
-                            }
+                            yellowOutcome = 'win';
+                            redOutcome = 'loss';
                         }
                     }
 
@@ -3918,7 +4414,7 @@
                 }
 
                 const specialPill = document.getElementById('result-special-pill');
-                banner.classList.remove('fx-massacre', 'fx-blindado', 'fx-blitzkrieg', 'fx-muralha', 'fx-fiasco', 'fx-esmagadora', 'fx-davi', 'fx-milagre', 'fx-humilhacao', 'fx-conquista', 'fx-trap-banker');
+                banner.classList.remove('fx-massacre', 'fx-blindado', 'fx-blitzkrieg', 'fx-muralha', 'fx-fiasco', 'fx-esmagadora', 'fx-davi', 'fx-milagre', 'fx-humilhacao', 'fx-conquista', 'fx-stalingrado');
                 if (lockedResult && lockedResult.duelsCount > 0) {
                     banner.classList.add('show');
                     if (state.battleFxKind && state.battleEffectsEnabled && BATTLE_FX_META[state.battleFxKind]) {
@@ -3941,7 +4437,7 @@
                         }
                     }
                 } else {
-                    banner.classList.remove('show', 'fx-massacre', 'fx-blindado', 'fx-blitzkrieg', 'fx-muralha', 'fx-fiasco', 'fx-esmagadora', 'fx-davi', 'fx-milagre', 'fx-humilhacao', 'fx-conquista', 'fx-trap-banker');
+                    banner.classList.remove('show', 'fx-massacre', 'fx-blindado', 'fx-blitzkrieg', 'fx-muralha', 'fx-fiasco', 'fx-esmagadora', 'fx-davi', 'fx-milagre', 'fx-humilhacao', 'fx-conquista', 'fx-stalingrado');
                     summary.innerHTML = '';
                     if (specialPill) {
                         specialPill.textContent = '';
@@ -3958,21 +4454,21 @@
                         btnSort.classList.add('btn-secondary');
                         btnSort.innerHTML = `
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M9 14 4 9l5-5"/>
-                                <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
                             </svg>
-                            Desordenar
+                            ${isUnsortedView ? 'Vendo ordem original...' : 'Segure p/ ver a ordem original'}
                         `;
-                        btnSort.setAttribute('aria-label', 'Desordenar visualização da batalha');
+                        btnSort.setAttribute('aria-label', 'Segure para visualizar a ordem original dos dados');
                     } else if (state.sorted && !state.preSort && !state.unsortedView) {
                         btnSort.disabled = true;
                         btnSort.classList.remove('btn-secondary');
                         btnSort.classList.add('btn-primary');
                         btnSort.innerHTML = `
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 6h13M3 12h9M3 18h6M19 6v12m0 0l-3-3m3 3l3-3"/>
+                                <path d="M20 6 9 17l-5-5"/>
                             </svg>
-                            Ordenar
+                            Ordenado
                         `;
                         btnSort.setAttribute('aria-label', 'Dados já ordenados pelo Rolar Tudo');
                     } else {
@@ -4000,6 +4496,7 @@
             }
 
             function rollDie(color, index) {
+                hideBattleFxOverlay();
                 playSound('die');
                 state[color][index] = rollDieFair();
                 const rolledVal = state[color][index];
@@ -4015,6 +4512,7 @@
             }
 
             function clearDie(color, index) {
+                hideBattleFxOverlay();
                 if (state[color][index] === null) return;
                 if (shakeTimers[color][index]) {
                     clearTimeout(shakeTimers[color][index]);
@@ -4042,23 +4540,29 @@
                 });
             }
 
+            let isPeekingUnsorted = false;
+
+            function startPeekUnsorted() {
+                if (!state.sorted || !state.preSort || isPeekingUnsorted) return;
+                isPeekingUnsorted = true;
+                state.unsortedView = true;
+                logAction('peekUnsortedStart');
+                playSound('undo');
+                renderDice();
+            }
+
+            function endPeekUnsorted() {
+                if (!isPeekingUnsorted) return;
+                isPeekingUnsorted = false;
+                state.unsortedView = false;
+                logAction('peekUnsortedEnd');
+                renderDice();
+            }
+
             function handleSort() {
                 clearAllConfirms();
                 const anyActive = [...state.red, ...state.yellow].some(v => v !== null);
-                if (!anyActive) return;
-
-                if (state.sorted && state.preSort) {
-                    state.red = [...state.preSort.red];
-                    state.yellow = [...state.preSort.yellow];
-                    state.preSort = null;
-                    state.unsortedView = true;
-                    logAction('unsort');
-                    playSound('undo');
-                    saveState();
-                    renderDice();
-                    showToast('Ordem original exibida (resultado mantido)');
-                    return;
-                }
+                if (!anyActive || state.sorted) return;
 
                 state.preSort = {
                     red: [...state.red],
@@ -4070,15 +4574,12 @@
                 state.yellow = sortedYellow;
                 state.sorted = true;
                 state.unsortedView = false;
-                const isReorderFromUnsorted = Boolean(state.unsortedView);
                 state.battleResult = computeBattleResult(sortedRed, sortedYellow);
                 playSound('sort');
                 logAction('sort');
                 saveState();
                 renderDice();
-                if (!isReorderFromUnsorted) {
-                    triggerSpecialBattleEffect(getSpecialOutcome(state.battleResult), 0);
-                }
+                triggerSpecialBattleEffect(getSpecialOutcome(state.battleResult), 0);
             }
 
             function handleRollAll() {
@@ -4099,6 +4600,7 @@
                 }
 
                 clearRollAllConfirm();
+                hideBattleFxOverlay();
                 recordBattleSnapshot('roll_all');
 
                 const newRed = [rollDieFair(), rollDieFair(), rollDieFair()];
@@ -4112,8 +4614,8 @@
                 state.preSort = null;
                 state.battleFxKind = null;
                 state.battleResult = computeBattleResult(state.red, state.yellow);
-                saveState();
                 logAction('rollAll');
+				saveState();
                 renderDice();
 
                 ['red', 'yellow'].forEach(color => {
@@ -4145,6 +4647,7 @@
                 }
 
                 clearResetConfirm();
+                hideBattleFxOverlay();
                 if (specialFxTimer) {
                     clearTimeout(specialFxTimer);
                     specialFxTimer = null;
@@ -4169,8 +4672,8 @@
                 state.preSort = null;
                 state.battleFxKind = null;
                 state.battleResult = null;
-                saveState();
                 logAction('resetDice');
+				saveState();
                 renderDice();
             }
 
@@ -4180,6 +4683,7 @@
                     .filter(item => item && typeof item === 'object')
                     .slice(0, BATTLE_HISTORY_LIMIT)
                     .map(item => ({
+						fx: typeof item.fx === 'string' && BATTLE_FX_META[item.fx] ? item.fx : null,
                         source: item.source === 'reset' ? 'reset' : 'roll_all',
                         time: typeof item.time === 'string' ? item.time : '',
                         red: Array.isArray(item.red) ? item.red.filter(isValidDieValue).slice(0, 3) : [],
@@ -4216,27 +4720,10 @@
                 return { duels, atkLoss, defLoss, duelsCount };
             }
 
-            function computeBattleLosses(redArr, yellowArr) {
-                const rSorted = sortDescNullsLast(redArr);
-                const ySorted = sortDescNullsLast(yellowArr);
-                let atkLoss = 0;
-                let defLoss = 0;
-                let duels = 0;
-                for (let i = 0; i < 3; i++) {
-                    if (rSorted[i] !== null && ySorted[i] !== null) {
-                        duels++;
-                        if (rSorted[i] > ySorted[i]) defLoss++;
-                        else atkLoss++;
-                    }
-                }
-                return { atkLoss, defLoss, duels };
-            }
-
             function recordBattleSnapshot(source) {
                 const hasAny = [...state.red, ...state.yellow].some(v => v !== null);
                 if (!hasAny) return;
 
-                const { atkLoss, defLoss, duels } = computeBattleLosses(state.red, state.yellow);
                 const snapRes = computeBattleResult(state.red, state.yellow);
                 const snapFx = getSpecialOutcome(snapRes);
                 const entry = {
@@ -4245,9 +4732,9 @@
                     time: formatTimeHHMM(Date.now()),
                     red: [...state.red],
                     yellow: [...state.yellow],
-                    atkLoss,
-                    defLoss,
-                    duels,
+                    atkLoss: snapRes.atkLoss,
+                    defLoss: snapRes.defLoss,
+                    duels: snapRes.duelsCount,
                     sorted: Boolean(state.sorted)
                 };
 
@@ -4380,6 +4867,7 @@
                 const btnStart = document.getElementById('btn-match-start');
                 const btnPause = document.getElementById('btn-match-pause');
                 const btnEnd = document.getElementById('btn-match-end');
+                const btnNewTurn = document.getElementById('btn-turn-new');
                 const btnUndoTurn = document.getElementById('btn-turn-undo');
 
                 badge.className = 'match-status-badge';
@@ -4416,8 +4904,9 @@
                     btnPause.disabled = true;
                     btnEnd.disabled = true;
                 }
-
-                btnUndoTurn.disabled = m.turns <= 0;
+                
+                if (btnNewTurn) btnNewTurn.disabled = m.status !== 'running';
+                if (btnUndoTurn) btnUndoTurn.disabled = (m.status !== 'running' || m.turns <= 0);
                 syncMatchTicker();
             }
 
@@ -4487,6 +4976,7 @@
             }
 
             function handleNewTurn() {
+				if (state.match.status !== 'running') return;
                 clearAllConfirms();
                 playSound('turn');
                 state.match.turns += 1;
@@ -4562,7 +5052,22 @@
 
             // Listeners dos botões de dados
             document.getElementById('btn-roll-all').addEventListener('click', handleRollAll);
-            document.getElementById('btn-sort').addEventListener('click', handleSort);
+            const btnSortEl = document.getElementById('btn-sort');
+            btnSortEl.addEventListener('pointerdown', (e) => {
+                if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+                if (state.sorted && state.preSort) {
+                    e.preventDefault();
+                    try { btnSortEl.setPointerCapture(e.pointerId); } catch (_) {}
+                    startPeekUnsorted();
+                }
+            });
+            btnSortEl.addEventListener('pointerup', endPeekUnsorted);
+            btnSortEl.addEventListener('pointercancel', endPeekUnsorted);
+            btnSortEl.addEventListener('lostpointercapture', endPeekUnsorted);
+            btnSortEl.addEventListener('contextmenu', (e) => e.preventDefault());
+            btnSortEl.addEventListener('click', () => {
+                if (!state.sorted) handleSort();
+            });
             document.getElementById('btn-reset').addEventListener('click', handleResetDice);
 
             // Listeners das trocas
@@ -4763,15 +5268,15 @@
                 const DEMO_SCENARIOS = {
                     blitzkrieg:  { red: [6, 6, 6], yellow: [1, 1, 1] },
                     muralha:     { red: [1, 1, 1], yellow: [6, 6, 6] },
-                    fiasco:      { red: [1, 1, 1], yellow: [1, 1, 1] },
                     massacre:    { red: [6, 5, 4], yellow: [3, 2, 1] },
                     blindado:    { red: [2, 2, 1], yellow: [5, 4, 3] },
                     esmagadora:  { red: [6, 6, 6], yellow: [1, null, null] },
-                    davi:        { red: [6, 5, 4], yellow: [6, null, null] },
                     milagre:     { red: [6, 6, 6], yellow: [6, null, null] },
+                    davi:        { red: [6, null, null], yellow: [5, 4, 3] },
                     humilhacao:  { red: [5, 4, 3], yellow: [6, null, null] },
+                    stalingrado: { red: [6, 6, 6], yellow: [6, 6, 6] },
+                    fiasco:      { red: [1, 1, 1], yellow: [1, 1, 1] },
                     conquista:   { red: [5, 4, null], yellow: [3, 2, null] },
-                    trap_banker: { red: [6, 6, 6], yellow: [6, 6, 6] }
                 };
 
                 function runDemoScenario(kind, closeModal = true) {
@@ -4790,7 +5295,7 @@
                     state.battleFxKind = null;
                     state.battleResult = computeBattleResult(state.red, state.yellow);
                     renderDice();
-                    triggerSpecialBattleEffect(kind, 60);
+                    triggerSpecialBattleEffect(kind, 60, false);
                 }
 
                 document.querySelectorAll('.btn-demo[data-demo]').forEach(btn => {
@@ -4923,7 +5428,139 @@
             document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
             updateFullscreenButton();
 
-            // Inicialização
+            // =========================================================
+            // CALCULADORA DE REFORÇOS
+            // =========================================================
+            const calcModal = document.getElementById('calc-modal');
+            const btnOpenCalc = document.getElementById('btn-open-calc');
+            const calcState = {
+                territories: 6,
+                continents: new Set(),
+                includeTrade: false
+            };
+
+            function getCalcTerritoriesBonus(terr) {
+                return Math.max(3, Math.floor(terr / 2));
+            }
+
+            function getCalcContinentsBonus() {
+                let sum = 0;
+                document.querySelectorAll('.calc-cont-btn').forEach(btn => {
+                    if (calcState.continents.has(btn.dataset.cont)) {
+                        sum += Number(btn.dataset.bonus) || 0;
+                    }
+                });
+                return sum;
+            }
+
+            function renderCalcModal() {
+                const nextTradeNumber = state.trades.length + 1;
+                const nextTradeBonus = getTradeValue(nextTradeNumber);
+                const terrBonus = getCalcTerritoriesBonus(calcState.territories);
+                const contBonus = getCalcContinentsBonus();
+                const tradeBonus = calcState.includeTrade ? nextTradeBonus : 0;
+                const total = terrBonus + contBonus + tradeBonus;
+
+                document.getElementById('calc-terr-count').textContent = String(calcState.territories);
+                document.getElementById('calc-terr-bonus').textContent = `+${terrBonus} exército${terrBonus === 1 ? '' : 's'}`;
+                document.getElementById('calc-cont-bonus').textContent = `+${contBonus}`;
+                document.getElementById('calc-trade-num').textContent = `#${nextTradeNumber}`;
+                document.getElementById('calc-trade-val').textContent = `+${nextTradeBonus}`;
+                document.getElementById('calc-total-val').textContent = String(total);
+
+                const parts = [`${terrBonus} territórios`];
+                if (contBonus > 0) parts.push(`+${contBonus} continentes`);
+                if (tradeBonus > 0) parts.push(`+${tradeBonus} troca #${nextTradeNumber}`);
+                document.getElementById('calc-breakdown').textContent = parts.join(' • ');
+
+                const tradeBox = document.getElementById('calc-trade-box');
+                const chkTrade = document.getElementById('chk-calc-trade');
+                if (chkTrade) chkTrade.checked = calcState.includeTrade;
+                if (tradeBox) tradeBox.classList.toggle('checked', calcState.includeTrade);
+
+                document.querySelectorAll('.calc-cont-btn').forEach(btn => {
+                    btn.classList.toggle('active', calcState.continents.has(btn.dataset.cont));
+                });
+
+                const btnApply = document.getElementById('calc-apply');
+                if (btnApply) {
+                    btnApply.textContent = calcState.includeTrade ? 'Registrar Troca' : 'Zerar e Fechar';
+                }
+            }
+
+            function resetCalcState() {
+                calcState.territories = 6;
+                calcState.continents.clear();
+                calcState.includeTrade = false;
+            }
+
+            if (btnOpenCalc && calcModal) {
+                btnOpenCalc.addEventListener('click', () => {
+                    clearAllConfirms();
+                    playSound('turn');
+                    renderCalcModal();
+                    calcModal.classList.add('open');
+                });
+
+                document.getElementById('btn-calc-terr-dec').addEventListener('click', () => {
+                    if (calcState.territories > 1) {
+                        calcState.territories -= 1;
+                        playSound('turn');
+                        renderCalcModal();
+                    }
+                });
+
+                document.getElementById('btn-calc-terr-inc').addEventListener('click', () => {
+                    if (calcState.territories < 42) {
+                        calcState.territories += 1;
+                        playSound('turn');
+                        renderCalcModal();
+                    }
+                });
+
+                document.querySelectorAll('.calc-cont-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const key = btn.dataset.cont;
+                        if (calcState.continents.has(key)) calcState.continents.delete(key);
+                        else calcState.continents.add(key);
+                        playSound('turn');
+                        renderCalcModal();
+                    });
+                });
+
+                document.getElementById('chk-calc-trade').addEventListener('change', (e) => {
+                    calcState.includeTrade = e.target.checked;
+                    playSound('turn');
+                    renderCalcModal();
+                });
+
+                document.getElementById('calc-close').addEventListener('click', () => {
+                    calcModal.classList.remove('open');
+                });
+
+                document.getElementById('calc-apply').addEventListener('click', () => {
+                    if (calcState.includeTrade) {
+                        playSound('tradeAdd');
+                        state.trades.push({
+                            value: getTradeValue(state.trades.length + 1),
+                            time: formatTimeHHMM(Date.now())
+                        });
+                        saveState();
+                        renderTrades();
+                        showToast('Troca registrada e calculadora zerada!');
+                    } else {
+                        playSound('turn');
+                    }
+                    resetCalcState();
+                    calcModal.classList.remove('open');
+                });
+
+                calcModal.addEventListener('click', (e) => {
+                    if (e.target === calcModal) calcModal.classList.remove('open');
+                });
+            }
+			
+			// Inicialização
             renderDice();
             renderBattleHistory();
             renderTrades();
