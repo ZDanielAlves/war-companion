@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>War Companion - Batalha de Dados e Trocas (v2026.12.29-build0057)</title>
+    <title>War Companion - Batalha de Dados e Trocas (v2026.12.29-build0058)</title>
     <style>
         /* =========================================================
            RESET & VARIÁVEIS DE TEMA (DARK SLATE)
@@ -378,16 +378,18 @@
         .die {
             appearance: none;
             -webkit-appearance: none;
-            width: 100%;
-            max-width: 78px;
-            aspect-ratio: 1 / 1;
+            width: 68px;
+            height: 68px;
+            width: clamp(58px, 16vw, 76px);
+            height: clamp(58px, 16vw, 76px);
+            flex-shrink: 0;
             margin: 0 auto;
             border-radius: 16px;
-            padding: 11%;
+            padding: 9px;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             grid-template-rows: repeat(3, 1fr);
-            gap: 3px;
+            gap: 2px;
             align-items: center;
             justify-items: center;
             cursor: pointer;
@@ -435,10 +437,10 @@
         }
 
         .pip {
-            width: 100%;
-            height: 100%;
-            max-width: 17px;
-            max-height: 17px;
+            width: 13px;
+            height: 13px;
+            width: clamp(11px, 3vw, 15px);
+            height: clamp(11px, 3vw, 15px);
             border-radius: 999px;
             box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
         }
@@ -1974,6 +1976,125 @@
         }
 
         /* =========================================================
+           SALA AO VIVO (PEERJS P2P)
+           ========================================================= */
+        .btn-live-room {
+            position: relative;
+        }
+
+        .btn-live-room.connected {
+            color: #38bdf8;
+            border-color: rgba(56, 189, 248, 0.55);
+            background: rgba(14, 165, 233, 0.22);
+        }
+
+        .live-dot {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+            display: none;
+        }
+
+        .btn-live-room.connected .live-dot {
+            display: block;
+        }
+
+        .room-code-box {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px dashed rgba(56, 189, 248, 0.6);
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .room-code-lbl {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+        }
+
+        .room-code-val {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 0.16em;
+            color: #38bdf8;
+            margin: 4px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .room-status-txt {
+            font-size: 11px;
+            font-weight: 700;
+            color: #94a3b8;
+        }
+
+        .room-join-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .room-input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #475569;
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: #f8fafc;
+            font-size: 16px;
+            font-weight: 800;
+            text-align: center;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .room-input:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+        
+        .room-qr-wrap {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 10px auto 6px;
+            padding: 10px;
+            background: #ffffff;
+            border-radius: 14px;
+            width: fit-content;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .room-qr-wrap.show {
+            display: flex;
+        }
+
+        .room-qr-wrap img,
+        .room-qr-wrap canvas {
+            display: block;
+            border-radius: 4px;
+        }
+
+        .room-qr-hint {
+            margin-top: 6px;
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #0f172a;
+        }
+
+        /* =========================================================
            TOAST FIXO INFERIOR (NUNCA MOVE O LAYOUT)
            ========================================================= */
         .toast {
@@ -2470,6 +2591,8 @@
             .match-stat-box.turns-box { grid-column: 1 / -1; }
         }
     </style>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
     <main class="app">
@@ -2483,7 +2606,7 @@
                 </div>
                 <div class="brand-text">
                     <h1>War Companion</h1>
-                    <p>Batalha de Dados • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.29-build0057</button></p>
+                    <p>Batalha de Dados • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.29-build0058</button></p>
                 </div>
             </div>
             <div class="header-actions">
@@ -2493,6 +2616,15 @@
                 <button id="btn-fullscreen" type="button" class="btn-fullscreen" title="Tela cheia" aria-label="Tela cheia">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                    </svg>
+                </button>
+                <button id="btn-live-room" type="button" class="btn-fullscreen btn-live-room" title="Sala ao vivo (P2P)" aria-label="Sala ao vivo">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                     </svg>
                 </button>
                 <button id="btn-settings" type="button" class="btn-fullscreen" title="Configurações" aria-label="Configurações">
@@ -2746,8 +2878,12 @@
             <div class="modal-body-scroll">
                 <div class="changelog-list" style="max-height:55dvh;">
                 <div class="changelog-item">
+                    <strong>v2026.12.29-build0058</strong>
+                    Adicionada a <strong>Sala ao Vivo (P2P)</strong> em tempo real entre celulares com código de sala, link direto e <strong>QR Code</strong> automático, além de reconexão automática após recarregar a página (F5). Melhoramos o aviso dos efeitos especiais para aparecer diretamente sobre o quadro de <strong>Resultado da Batalha</strong>, adicionamos rachadura nos dados amarelos na <strong>Conquista Esmagadora</strong>, mudamos o <strong>Ver ordem original</strong> para funcionar enquanto segura o botão (ocultando os placares durante a espiada), corrigimos a persistência do histórico ao reabrir o app e garantimos dados quadrados em navegadores antigos.
+                </div>
+                <div class="changelog-item">
                     <strong>v2026.12.29-build0057</strong>
-                    Criado funcionalidade <strong>Calculadora de Reforços</strong>. Corrigido disparo repetido de efeitos ao reordenar, isolamento do Modo Demonstração para não sobrescrever dados salvos, simetria na regra da <strong>Muralha Divina (111×666)</strong>, texto <strong>Ordenado ✓</strong> no botão e fechamento de modais com a tecla <code>Esc</code>.
+                    Criada a funcionalidade <strong>Calculadora de Reforços</strong> (territórios, continentes e integração com trocas). Corrigido disparo repetido de efeitos ao reordenar, isolamento do Modo Demonstração para não sobrescrever dados salvos, simetria na regra da <strong>Muralha Divina (111×666)</strong>, texto <strong>Ordenado</strong> no botão e fechamento de modais com a tecla <code>Esc</code>.
                 </div>
                 <div class="changelog-item">
                     <strong>v2026.12.29-build0056</strong>
@@ -3073,11 +3209,51 @@
         </div>
     </div>
 
+	<!-- Modal Sala ao Vivo (PeerJS) -->
+    <div id="room-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="room-title">
+        <div class="modal-box">
+            <h3 id="room-title">Sala ao Vivo (Mesa)</h3>
+            <p style="margin-bottom:10px;">Sincronize dados, trocas e turnos em tempo real entre celulares.</p>
+
+            <div id="room-active-panel" class="room-code-box" style="display:none;">
+                <div class="room-code-lbl">Código da Sala</div>
+                <div id="room-code-display" class="room-code-val">----</div>
+                <div id="room-status-display" class="room-status-txt">Aguardando jogadores...</div>
+
+                <div id="room-qr-wrap" class="room-qr-wrap" aria-label="QR Code para entrar na sala">
+                    <div id="room-qr-code"></div>
+                    <span class="room-qr-hint">Aponte a câmera p/ entrar</span>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;">
+                    <button id="btn-room-copy-link" type="button" class="btn-sm btn-trade-add" style="padding:9px;">Copiar Link</button>
+                    <button id="btn-room-leave" type="button" class="btn-sm btn-trade-danger" style="padding:9px;">Sair da Sala</button>
+                </div>
+            </div>
+
+            <div id="room-setup-panel">
+                <button id="btn-room-create" type="button" class="btn btn-primary" style="width:100%;margin-bottom:12px;padding:11px;font-size:13px;">
+                    Criar Nova Sala (Anfitrião)
+                </button>
+
+                <div class="calc-section-lbl"><span>Ou entrar em uma sala existente</span></div>
+                <div class="room-join-row">
+                    <input id="input-room-code" class="room-input" type="text" maxlength="6" placeholder="CÓDIGO" inputmode="numeric">
+                    <button id="btn-room-join" type="button" class="btn btn-secondary" style="padding:10px 14px;font-size:13px;">Entrar</button>
+                </div>
+            </div>
+
+            <div class="modal-actions" style="grid-template-columns: 1fr;">
+                <button id="room-close" type="button" class="btn btn-secondary" style="padding:10px;font-size:13px;">Fechar</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         (() => {
             'use strict';
 
-            const APP_VERSION = 'v2026.12.29-build0057';
+            const APP_VERSION = 'v2026.12.29-build0058';
             const STORAGE_KEY = 'war_companion_v2';
             const HOLD_UNLOCK_MS = 650;
             const BATTLE_HISTORY_LIMIT = 20;
@@ -3750,6 +3926,8 @@
 				}
 			}
 
+            let isApplyingRemoteState = false;
+
             function saveState() {
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -3759,8 +3937,10 @@
                         clearTimeout(savePillTimer);
                         savePillTimer = setTimeout(() => pill.classList.remove('show'), 1100);
                     }
-                } catch (err) {
-                    // Ignora caso localStorage esteja bloqueado
+                } catch (err) {}
+
+                if (!isApplyingRemoteState && typeof broadcastRoomState === 'function') {
+                    broadcastRoomState();
                 }
             }
 
@@ -3882,17 +4062,20 @@
                 const el = document.querySelector(selector);
                 if (!el) return;
 
+                const finalVal = state[color][index];
+                if (finalVal === null) return;
+
                 el.classList.remove('rolling');
                 void el.offsetWidth;
                 el.classList.add('rolling');
 
-                const finalVal = state[color][index];
                 let ticks = 0;
                 const shuffleInterval = setInterval(() => {
                     const current = document.querySelector(selector);
-                    if (!current || ticks >= 4) {
+                    const latestVal = state[color][index];
+                    if (!current || latestVal === null || ticks >= 4) {
                         clearInterval(shuffleInterval);
-                        if (current) renderDiePipsOnly(current, color, finalVal);
+                        if (current && latestVal !== null) renderDiePipsOnly(current, color, latestVal);
                         return;
                     }
                     const fakeVal = Math.floor(Math.random() * 6) + 1;
@@ -3901,9 +4084,11 @@
                 }, 70);
 
                 setTimeout(() => {
+                    clearInterval(shuffleInterval);
                     const current = document.querySelector(selector);
+                    const latestVal = state[color][index];
                     if (current) {
-                        renderDiePipsOnly(current, color, finalVal);
+                        if (latestVal !== null) renderDiePipsOnly(current, color, latestVal);
                         current.classList.remove('rolling');
                     }
                 }, 700);
@@ -5558,6 +5743,396 @@
                 calcModal.addEventListener('click', (e) => {
                     if (e.target === calcModal) calcModal.classList.remove('open');
                 });
+            }
+            
+            // =========================================================
+            // SINCRONIZAÇÃO EM TEMPO REAL (PEERJS WEBRTC)
+            // =========================================================
+            const ROOM_PREFIX = 'war-companion-br-';
+            let peerInstance = null;
+            let hostConnections = [];
+            let guestConnection = null;
+            let currentRoomCode = null;
+            let isRoomHost = false;
+            
+            let guestReconnectTimer = null;
+            let guestReconnectAttempts = 0;
+            const MAX_GUEST_RECONNECTS = 12; // ~30 segundos tentando reconectar
+
+            function clearGuestReconnect() {
+                if (guestReconnectTimer) {
+                    clearTimeout(guestReconnectTimer);
+                    guestReconnectTimer = null;
+                }
+                guestReconnectAttempts = 0;
+            }
+
+            function scheduleGuestReconnect(code) {
+                if (!code || isRoomHost || currentRoomCode !== code) return;
+                if (guestReconnectAttempts >= MAX_GUEST_RECONNECTS) {
+                    showToast('Sala encerrada pelo anfitrião');
+                    leaveRoom(true);
+                    return;
+                }
+
+                guestReconnectAttempts += 1;
+                updateRoomUI();
+
+                if (guestReconnectTimer) clearTimeout(guestReconnectTimer);
+                guestReconnectTimer = setTimeout(() => {
+                    if (!currentRoomCode || isRoomHost) return;
+                    connectToHost(code);
+                }, 2500);
+            }
+
+            function getSharedPayload() {
+                return {
+                    red: state.red,
+                    yellow: state.yellow,
+                    trades: state.trades,
+                    battleHistory: state.battleHistory,
+                    sorted: state.sorted,
+                    unsortedView: state.unsortedView,
+                    preSort: state.preSort,
+                    battleResult: state.battleResult,
+                    battleFxKind: state.battleFxKind,
+                    match: state.match
+                };
+            }
+
+            function applyRemotePayload(data) {
+                if (!data || typeof data !== 'object') return;
+                const prevFx = state.battleFxKind;
+                const prevRed = JSON.stringify(state.red);
+                const prevYellow = JSON.stringify(state.yellow);
+
+                isApplyingRemoteState = true;
+                try {
+                    if (Array.isArray(data.red) && data.red.length === 3) state.red = data.red;
+                    if (Array.isArray(data.yellow) && data.yellow.length === 3) state.yellow = data.yellow;
+                    if (Array.isArray(data.trades)) state.trades = normalizeTrades(data.trades);
+                    if (Array.isArray(data.battleHistory)) state.battleHistory = normalizeBattleHistory(data.battleHistory);
+                    state.sorted = Boolean(data.sorted);
+                    state.unsortedView = Boolean(data.unsortedView);
+                    state.preSort = data.preSort || null;
+                    state.battleResult = data.battleResult || null;
+                    state.battleFxKind = data.battleFxKind || null;
+                    if (data.match && typeof data.match === 'object') state.match = data.match;
+
+                    saveState();
+                    renderDice();
+                    renderBattleHistory();
+                    renderTrades();
+                    renderMatch();
+
+                    const diceChanged = prevRed !== JSON.stringify(state.red) || prevYellow !== JSON.stringify(state.yellow);
+                    if (diceChanged && state.red.some(v => v !== null)) {
+                        playSound(state.sorted ? 'rollAll' : 'die');
+                        ['red', 'yellow'].forEach(c => {
+                            for (let i = 0; i < 3; i++) {
+                                if (state[c][i] !== null) animateDie(c, i);
+                            }
+                        });
+                    }
+                    if (state.battleFxKind && state.battleFxKind !== prevFx) {
+                        triggerSpecialBattleEffect(state.battleFxKind, diceChanged ? 650 : 0, false);
+                    }
+                } finally {
+                    isApplyingRemoteState = false;
+                }
+            }
+
+            function broadcastRoomState() {
+                const msg = { type: 'SYNC_STATE', payload: getSharedPayload() };
+                if (isRoomHost) {
+                    hostConnections = hostConnections.filter(conn => conn && conn.open);
+                    hostConnections.forEach(conn => {
+                        try { conn.send(msg); } catch (_) {}
+                    });
+                } else if (guestConnection && guestConnection.open) {
+                    try { guestConnection.send(msg); } catch (_) {}
+                }
+            }
+            
+            function getRoomShareUrl(code) {
+                const url = new URL(window.location.href);
+                url.search = '';
+                url.hash = `sala=${encodeURIComponent(code)}`;
+                return url.toString();
+            }
+
+            function renderRoomQRCode() {
+                const qrWrap = document.getElementById('room-qr-wrap');
+                const qrBox = document.getElementById('room-qr-code');
+                if (!qrWrap || !qrBox) return;
+
+                if (!currentRoomCode || !isRoomHost || typeof QRCode !== 'function') {
+                    qrWrap.classList.remove('show');
+                    qrBox.innerHTML = '';
+                    return;
+                }
+
+                qrBox.innerHTML = '';
+                new QRCode(qrBox, {
+                    text: getRoomShareUrl(currentRoomCode),
+                    width: 148,
+                    height: 148,
+                    colorDark: '#0f172a',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+                qrWrap.classList.add('show');
+            }
+
+            function updateRoomUI() {
+                const btnLive = document.getElementById('btn-live-room');
+                const activePanel = document.getElementById('room-active-panel');
+                const setupPanel = document.getElementById('room-setup-panel');
+                const codeDisp = document.getElementById('room-code-display');
+                const statusDisp = document.getElementById('room-status-display');
+                if (!btnLive) return;
+
+                const active = Boolean(currentRoomCode);
+                btnLive.classList.toggle('connected', active);
+                if (activePanel) activePanel.style.display = active ? 'block' : 'none';
+                if (setupPanel) setupPanel.style.display = active ? 'none' : 'block';
+                if (codeDisp) codeDisp.textContent = currentRoomCode || '----';
+
+                if (statusDisp && active) {
+                    if (isRoomHost) {
+                        const count = hostConnections.filter(c => c && c.open).length;
+                        statusDisp.textContent = count > 0
+                            ? `Anfitrião • ${count} jogador${count > 1 ? 'es' : ''} conectado${count > 1 ? 's' : ''}`
+                            : 'Anfitrião • Aguardando jogadores...';
+                    } else {
+                        if (guestConnection && guestConnection.open) {
+                            statusDisp.textContent = 'Conectado à mesa ao vivo ✓';
+                        } else if (guestReconnectAttempts > 0) {
+                            statusDisp.textContent = `Reconectando à sala (${guestReconnectAttempts}/${MAX_GUEST_RECONNECTS})...`;
+                        } else {
+                            statusDisp.textContent = 'Conectando ao anfitrião...';
+                        }
+                    }
+                }
+                
+                renderRoomQRCode();
+            }
+            
+            const SESSION_ROOM_KEY = 'war_companion_live_room';
+
+            function saveSessionRoom() {
+                try {
+                    if (currentRoomCode) {
+                        sessionStorage.setItem(SESSION_ROOM_KEY, JSON.stringify({
+                            code: currentRoomCode,
+                            isHost: isRoomHost
+                        }));
+                    } else {
+                        sessionStorage.removeItem(SESSION_ROOM_KEY);
+                    }
+                } catch (_) {}
+            }
+
+            function leaveRoom(silent = false) {
+                clearGuestReconnect();
+                
+                if (guestConnection) {
+                    try { guestConnection.close(); } catch (_) {}
+                    guestConnection = null;
+                }
+                hostConnections.forEach(c => { try { c.close(); } catch (_) {} });
+                hostConnections = [];
+                if (peerInstance) {
+                    try { peerInstance.destroy(); } catch (_) {}
+                    peerInstance = null;
+                }
+                currentRoomCode = null;
+                isRoomHost = false;
+                saveSessionRoom();
+                updateRoomUI();
+                if (!silent) {
+                    try { history.replaceState(null, '', window.location.pathname); } catch (_) {}
+                    showToast('Desconectado da sala');
+                }
+            }
+
+            function createHostRoom(customCode = null) {
+                if (typeof Peer !== 'function') {
+                    showToast('Biblioteca PeerJS indisponível offline');
+                    return;
+                }
+                leaveRoom(true);
+                const code = customCode || String(Math.floor(1000 + Math.random() * 9000));
+                currentRoomCode = code;
+                isRoomHost = true;
+                saveSessionRoom();
+                updateRoomUI();
+
+                peerInstance = new Peer(ROOM_PREFIX + code);
+                peerInstance.on('open', () => {
+                    updateRoomUI();
+                    showToast(`Sala ${code} criada!`);
+                });
+                peerInstance.on('connection', (conn) => {
+                    hostConnections.push(conn);
+                    conn.on('open', () => {
+                        updateRoomUI();
+                        showToast('Novo jogador entrou na sala!');
+                        conn.send({ type: 'SYNC_STATE', payload: getSharedPayload() });
+                    });
+                    conn.on('data', (msg) => {
+                        if (msg && msg.type === 'SYNC_STATE') {
+                            applyRemotePayload(msg.payload);
+                            // Repassa para outros convidados conectados
+                            hostConnections.forEach(other => {
+                                if (other !== conn && other.open) {
+                                    try { other.send(msg); } catch (_) {}
+                                }
+                            });
+                        }
+                    });
+                    conn.on('close', () => {
+                        hostConnections = hostConnections.filter(c => c !== conn);
+                        updateRoomUI();
+                        showToast('Um jogador saiu da sala');
+                    });
+                });
+                peerInstance.on('error', (err) => {
+                    if (err && err.type === 'unavailable-id') {
+                        createHostRoom(); // Tenta outro código se colidir
+                    } else {
+                        showToast('Erro na conexão da sala');
+                        leaveRoom(true);
+                    }
+                });
+            }
+
+            function connectToHost(code) {
+                if (!peerInstance || peerInstance.destroyed) {
+                    joinGuestRoom(code);
+                    return;
+                }
+                if (guestConnection) {
+                    try { guestConnection.close(); } catch (_) {}
+                }
+
+                guestConnection = peerInstance.connect(ROOM_PREFIX + code, { reliable: true });
+
+                guestConnection.on('open', () => {
+                    const wasReconnecting = guestReconnectAttempts > 0;
+                    clearGuestReconnect();
+                    updateRoomUI();
+                    showToast(wasReconnecting ? `Reconectado à sala ${code}!` : `Conectado à sala ${code}!`);
+                });
+
+                guestConnection.on('data', (msg) => {
+                    if (msg && msg.type === 'SYNC_STATE') {
+                        applyRemotePayload(msg.payload);
+                    }
+                });
+
+                guestConnection.on('close', () => {
+                    if (currentRoomCode === code && !isRoomHost) {
+                        if (guestReconnectAttempts === 0) {
+                            showToast('Conexão perdida — tentando reconectar...');
+                        }
+                        scheduleGuestReconnect(code);
+                    }
+                });
+
+                guestConnection.on('error', () => {
+                    if (currentRoomCode === code && !isRoomHost) {
+                        scheduleGuestReconnect(code);
+                    }
+                });
+            }
+
+            function joinGuestRoom(rawCode) {
+                const code = String(rawCode || '').trim().toUpperCase();
+                if (!code) {
+                    showToast('Digite o código da sala');
+                    return;
+                }
+                if (typeof Peer !== 'function') {
+                    showToast('Biblioteca PeerJS indisponível offline');
+                    return;
+                }
+                leaveRoom(true);
+                currentRoomCode = code;
+                isRoomHost = false;
+                saveSessionRoom();
+                updateRoomUI();
+
+                peerInstance = new Peer();
+                peerInstance.on('open', () => {
+                    connectToHost(code);
+                });
+                peerInstance.on('error', (err) => {
+                    // Quando o anfitrião dá F5, o PeerJS dispara 'peer-unavailable' por alguns segundos
+                    if (err && err.type === 'peer-unavailable' && currentRoomCode === code && !isRoomHost) {
+                        scheduleGuestReconnect(code);
+                    } else {
+                        showToast('Sala não encontrada');
+                        leaveRoom(true);
+                    }
+                });
+            }
+                
+            // Listeners do modal de Sala ao Vivo
+            const roomModal = document.getElementById('room-modal');
+            const btnLiveRoom = document.getElementById('btn-live-room');
+            
+            if (btnLiveRoom && roomModal) {
+                btnLiveRoom.addEventListener('click', () => {
+                    clearAllConfirms();
+                    playSound('turn');
+                    updateRoomUI();
+                    roomModal.classList.add('open');
+                });
+
+                document.getElementById('room-close').addEventListener('click', () => roomModal.classList.remove('open'));
+                roomModal.addEventListener('click', (e) => { if (e.target === roomModal) roomModal.classList.remove('open'); });
+                document.getElementById('btn-room-create').addEventListener('click', () => createHostRoom());
+                document.getElementById('btn-room-join').addEventListener('click', () => {
+                    joinGuestRoom(document.getElementById('input-room-code').value);
+                });
+
+                document.getElementById('btn-room-leave').addEventListener('click', () => leaveRoom(false));
+                document.getElementById('btn-room-copy-link').addEventListener('click', () => {
+                    if (!currentRoomCode) return;
+                    const url = new URL(window.location.href);
+                    url.search = '';
+                    url.hash = `sala=${encodeURIComponent(currentRoomCode)}`;
+                    const shareUrl = url.toString();
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(shareUrl)
+                            .then(() => showToast('Link da sala copiado!'))
+                            .catch(() => prompt('Copie o link da sala:', shareUrl));
+                    } else {
+                        prompt('Copie o link da sala:', shareUrl);
+                    }
+                });
+
+                // 1. Verifica se abriu via link (#sala=XXXX ou ?sala=XXXX)
+                const hashMatch = window.location.hash.match(/sala=([A-Za-z0-9]+)/i);
+                const urlSala = (hashMatch && hashMatch[1]) || new URLSearchParams(window.location.search).get('sala');
+
+                if (urlSala) {
+                    const inputCode = document.getElementById('input-room-code');
+                    if (inputCode) inputCode.value = urlSala.toUpperCase();
+                    setTimeout(() => joinGuestRoom(urlSala), 500);
+                } else {
+                    // 2. Se deu F5, restaura automaticamente como anfitrião ou convidado
+                    try {
+                        const savedRoom = JSON.parse(sessionStorage.getItem(SESSION_ROOM_KEY) || 'null');
+                        if (savedRoom && savedRoom.code) {
+                            setTimeout(() => {
+                                if (savedRoom.isHost) createHostRoom(savedRoom.code);
+                                else joinGuestRoom(savedRoom.code);
+                            }, 500);
+                        }
+                    } catch (_) {}
+                }
             }
 			
 			// Inicialização
