@@ -189,19 +189,14 @@
             border-color: rgba(34, 197, 94, 0.35);
             background: rgba(20, 83, 45, 0.25);
         }
+        
+        .btn-sound.vibrate-only {
+            color: #38bdf8;
+            border-color: rgba(56, 189, 248, 0.35);
+            background: rgba(12, 74, 110, 0.28);
+        }
 		
-		.btn-vibrate.muted {
-			color: #64748b;
-			opacity: 0.72;
-		}
-
-		.btn-vibrate.active {
-			color: #38bdf8;
-			border-color: rgba(56, 189, 248, 0.35);
-			background: rgba(12, 74, 110, 0.28);
-		}
-
-
+		
         /* =========================================================
            CARD PRINCIPAL: BATALHA DE DADOS
            ========================================================= */
@@ -2785,9 +2780,8 @@
             </div>
             <div class="header-actions">
                 <span id="save-pill" class="save-pill">Salvo ✓</span>
-                <button id="btn-sound" type="button" class="btn-fullscreen btn-sound active" title="Silenciar sons" aria-label="Silenciar sons" aria-pressed="true"></button>
-				<button id="btn-vibrate" type="button" class="btn-fullscreen btn-vibrate active" title="Desativar vibração" aria-label="Desativar vibração" aria-pressed="true"></button>
-                <button id="btn-fullscreen" type="button" class="btn-fullscreen" title="Tela cheia" aria-label="Tela cheia">
+                <button id="btn-sound" type="button" class="btn-fullscreen btn-sound active" title="Alternar som e vibração" aria-label="Alternar som e vibração"></button>
+				<button id="btn-fullscreen" type="button" class="btn-fullscreen" title="Tela cheia" aria-label="Tela cheia">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
                     </svg>
@@ -4056,32 +4050,7 @@
                 }
             }
 
-            function updateSoundButton() {
-                const btn = document.getElementById('btn-sound');
-                if (!btn) return;
-                const on = Boolean(state.soundEnabled);
-                btn.innerHTML = on ? SOUND_ON_SVG : SOUND_OFF_SVG;
-                btn.classList.toggle('active', on);
-                btn.classList.toggle('muted', !on);
-                btn.setAttribute('aria-pressed', String(on));
-                const label = on ? 'Silenciar sons' : 'Ativar sons';
-                btn.title = label;
-                btn.setAttribute('aria-label', label);
-            }
-
-            function toggleSound() {
-                state.soundEnabled = !state.soundEnabled;
-                saveState();
-                updateSoundButton();
-                if (state.soundEnabled) {
-                    playSound('turn');
-                    showToast('Sons ativados');
-                } else {
-                    showToast('Sons silenciados');
-                }
-            }
-			
-			// =========================================================
+            // =========================================================
 			// MOTOR DE VIBRAÇÃO TÁTIL (VIBRATION API - ANDROID/COMPATÍVEIS)
 			// =========================================================
 			const VIBRATE_ON_SVG = `
@@ -4145,33 +4114,85 @@
 				if (pattern !== undefined) vibratePattern(pattern);
 			}
 
-			function updateVibrateButton() {
-				const btn = document.getElementById('btn-vibrate');
-				if (!btn) return;
-				const on = Boolean(state.vibrateEnabled);
-				btn.innerHTML = on ? VIBRATE_ON_SVG : VIBRATE_OFF_SVG;
-				btn.classList.toggle('active', on);
-				btn.classList.toggle('muted', !on);
-				btn.setAttribute('aria-pressed', String(on));
-				const label = on ? 'Desativar vibração' : 'Ativar vibração';
-				btn.title = label;
-				btn.setAttribute('aria-label', label);
-			}
+            const SOUND_VIBRATE_SVG = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path d="M19.5 6.5v11"/>
+                    <path d="M22 8.5v7"/>
+                </svg>
+            `;
 
-			function toggleVibrate() {
-				state.vibrateEnabled = !state.vibrateEnabled;
-				saveState();
-				updateVibrateButton();
-				if (state.vibrateEnabled) {
-					vibratePattern([18, 25, 18]);
-					showToast(supportsVibration() ? 'Vibração ativada' : 'Vibração ativada (sem suporte neste aparelho)');
-				} else {
-					if (supportsVibration()) {
-						try { navigator.vibrate(0); } catch (err) {}
-					}
-					showToast('Vibração desativada');
-				}
-			}
+            function updateAudioVibrateButton() {
+                const btn = document.getElementById('btn-sound');
+                if (!btn) return;
+                const sOn = Boolean(state.soundEnabled);
+                const vOn = Boolean(state.vibrateEnabled);
+
+                btn.classList.remove('active', 'vibrate-only', 'muted');
+
+                let label = '';
+                if (sOn && vOn) {
+                    btn.innerHTML = SOUND_VIBRATE_SVG;
+                    btn.classList.add('active');
+                    label = 'Modo atual: Som + Vibração (toque para alternar)';
+                } else if (sOn && !vOn) {
+                    btn.innerHTML = SOUND_ON_SVG;
+                    btn.classList.add('active');
+                    label = 'Modo atual: Som (toque para alternar)';
+                } else if (!sOn && vOn) {
+                    btn.innerHTML = VIBRATE_ON_SVG;
+                    btn.classList.add('vibrate-only');
+                    label = 'Modo atual: Vibração (toque para alternar)';
+                } else {
+                    btn.innerHTML = SOUND_OFF_SVG;
+                    btn.classList.add('muted');
+                    label = 'Modo atual: Silencioso / Nenhum (toque para alternar)';
+                }
+
+                btn.title = label;
+                btn.setAttribute('aria-label', label);
+            }
+
+            function cycleAudioVibrateMode() {
+                const sOn = Boolean(state.soundEnabled);
+                const vOn = Boolean(state.vibrateEnabled);
+
+                if (sOn && vOn) {
+                    // 1. Som + Vibração -> 2. Só Som
+                    state.soundEnabled = true;
+                    state.vibrateEnabled = false;
+                    if (supportsVibration()) {
+                        try { navigator.vibrate(0); } catch (_) {}
+                    }
+                    playSound('turn');
+                    showToast('Modo: Apenas Som');
+                } else if (sOn && !vOn) {
+                    // 2. Só Som -> 3. Só Vibração
+                    state.soundEnabled = false;
+                    state.vibrateEnabled = true;
+                    vibratePattern([18, 25, 18]);
+                    showToast('Modo: Apenas Vibração');
+                } else if (!sOn && vOn) {
+                    // 3. Só Vibração -> 4. Nenhum
+                    state.soundEnabled = false;
+                    state.vibrateEnabled = false;
+                    if (supportsVibration()) {
+                        try { navigator.vibrate(0); } catch (_) {}
+                    }
+                    showToast('Modo: Nenhum (Silencioso)');
+                } else {
+                    // 4. Nenhum -> 1. Som + Vibração
+                    state.soundEnabled = true;
+                    state.vibrateEnabled = true;
+                    playSound('turn');
+                    showToast('Modo: Som + Vibração');
+                }
+
+                saveState();
+                updateAudioVibrateButton();
+            }
+
 
             let isApplyingRemoteState = false;
 
@@ -5925,13 +5946,10 @@
             }
 
             const btnSound = document.getElementById('btn-sound');
-            if (btnSound) btnSound.addEventListener('click', toggleSound);
-            updateSoundButton();
-			const btnVibrate = document.getElementById('btn-vibrate');
-			if (btnVibrate) btnVibrate.addEventListener('click', toggleVibrate);
-			updateVibrateButton();
+            if (btnSound) btnSound.addEventListener('click', cycleAudioVibrateMode);
+            updateAudioVibrateButton();
 
-            if (btnFullscreen) btnFullscreen.addEventListener('click', toggleFullscreen);
+			if (btnFullscreen) btnFullscreen.addEventListener('click', toggleFullscreen);
             document.addEventListener('fullscreenchange', updateFullscreenButton);
             document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
             updateFullscreenButton();
