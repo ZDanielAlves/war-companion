@@ -6311,7 +6311,44 @@
                 }
                 
                 renderRoomQRCode();
+                syncScreenWakeLock();
             }
+            
+            // =========================================================
+            // MANTER TELA ACESA (WAKE LOCK) + RECONEXÃO AO VOLTAR
+            // =========================================================
+            let screenWakeLock = null;
+
+            async function syncScreenWakeLock() {
+                if (!('wakeLock' in navigator)) return;
+                try {
+                    if (currentRoomCode && document.visibilityState === 'visible') {
+                        if (!screenWakeLock) {
+                            screenWakeLock = await navigator.wakeLock.request('screen');
+                            screenWakeLock.addEventListener('release', () => {
+                                screenWakeLock = null;
+                            });
+                        }
+                    } else if (screenWakeLock) {
+                        await screenWakeLock.release();
+                        screenWakeLock = null;
+                    }
+                } catch (_) {}
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    syncScreenWakeLock();
+                    if (!currentRoomCode) return;
+
+                    // Se voltou ao foco e a conexão caiu enquanto estava minimizado
+                    if (isRoomHost && (!peerInstance || peerInstance.destroyed || peerInstance.disconnected)) {
+                        createHostRoom(currentRoomCode);
+                    } else if (!isRoomHost && (!guestConnection || !guestConnection.open)) {
+                        connectToHost(currentRoomCode);
+                    }
+                }
+            });
             
             const SESSION_ROOM_KEY = 'war_companion_live_room';
 
