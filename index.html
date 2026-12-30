@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>War Companion - Batalha de Dados e Trocas (v2026.12.29-build0058)</title>
+    <title>War Companion - Batalha de Dados e Trocas (v2026.12.29-build0059)</title>
     <style>
         /* =========================================================
            RESET & VARIÁVEIS DE TEMA (DARK SLATE)
@@ -468,26 +468,41 @@
             color: #cbd5e1;
         }
 
-        /* Ícone discreto de cadeado */
+        /* Ícone discreto de cadeado preso na borda superior */
         .die-lock-icon {
             position: absolute;
-            top: 4px;
-            right: 4px;
-            width: 15px;
-            height: 15px;
-            border-radius: 999px;
+            top: -5px;
+            right: -5px;
+            width: 16px;
+            height: 16px;
+            border-radius: 6px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(15, 23, 42, 0.58);
-            color: rgba(255, 255, 255, 0.92);
+            background: #0f172a;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            color: #e2e8f0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
             pointer-events: none;
+            z-index: 4;
+            opacity: 1;
+            transform: scale(1);
+            transition: opacity 0.28s ease-out, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .die.yellow .die-lock-icon {
-            background: rgba(15, 23, 42, 0.24);
-            color: rgba(15, 23, 42, 0.9);
+            background: #1e293b;
+            border-color: #fde047;
+            color: #fde047;
         }
+
+        /* Some instantaneamente durante a rolagem e faz fade-in ao parar */
+        .die.rolling .die-lock-icon {
+            opacity: 0;
+            transform: scale(0.5);
+            transition: none;
+        }
+
 
         /* Animação tátil e nítida de rolagem (700ms) */
         @keyframes dieTumble {
@@ -605,6 +620,22 @@
 
         .dice-actions #btn-reset.btn-confirm-reset {
             padding: 13px 0;
+        }
+        
+        .dice-actions #btn-reset {
+            position: relative;
+        }
+
+        .reset-by-dot {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 11px;
+            height: 11px;
+            border-radius: 999px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+            pointer-events: none;
+            z-index: 4;
         }
 
         .btn {
@@ -1988,6 +2019,17 @@
             background: rgba(14, 165, 233, 0.22);
         }
 
+        .btn-live-room.reconnecting {
+            color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.55);
+            background: rgba(180, 83, 9, 0.22);
+        }
+
+        @keyframes pulseOrangeDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%      { opacity: 0.45; transform: scale(0.85); }
+        }
+
         .live-dot {
             position: absolute;
             top: 5px;
@@ -1995,13 +2037,20 @@
             width: 7px;
             height: 7px;
             border-radius: 999px;
-            background: #22c55e;
-            box-shadow: 0 0 8px #22c55e;
-            display: none;
+            background: #64748b;
+            display: block;
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .btn-live-room.connected .live-dot {
-            display: block;
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        .btn-live-room.reconnecting .live-dot {
+            background: #f59e0b;
+            box-shadow: 0 0 8px #f59e0b;
+            animation: pulseOrangeDot 1.1s ease-in-out infinite;
         }
 
         .room-code-box {
@@ -2093,6 +2142,131 @@
             letter-spacing: 0.05em;
             color: #0f172a;
         }
+        
+        /* =========================================================
+           IDENTIFICAÇÃO DE COR & NICKNAME NA SALA AO VIVO
+           ========================================================= */
+        .army-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            flex-shrink: 0;
+            vertical-align: middle;
+        }
+        .army-dot.black  { background: #090d16; border: 1.5px solid #cbd5e1; }
+        .army-dot.white  { background: #f8fafc; border: 1.5px solid #64748b; }
+        .army-dot.red    { background: #ef4444; border: 1px solid #fecaca; }
+        .army-dot.blue   { background: #3b82f6; border: 1px solid #bfdbfe; }
+        .army-dot.green  { background: #22c55e; border: 1px solid #bbf7d0; }
+        .army-dot.yellow { background: #eab308; border: 1px solid #fef08a; }
+
+        
+        .btn-live-room.army-black  { border: 2px solid #94a3b8; box-shadow: inset 0 0 0 1px #020617; }
+        .btn-live-room.army-white  { border: 2px solid #f8fafc; }
+        .btn-live-room.army-red    { border: 2px solid #ef4444; }
+        .btn-live-room.army-blue   { border: 2px solid #3b82f6; }
+        .btn-live-room.army-green  { border: 2px solid #22c55e; }
+        .btn-live-room.army-yellow { border: 2px solid #eab308; }
+        
+        .col-player-tag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin-left: 5px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(100, 116, 139, 0.45);
+            font-size: 9px;
+            font-weight: 800;
+            color: #e2e8f0;
+            text-transform: none;
+            letter-spacing: 0.02em;
+            vertical-align: middle;
+        }
+
+        .profile-box {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 12px;
+        }
+
+        .army-picker {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin: 6px 0 8px;
+        }
+
+        .army-swatch {
+            appearance: none;
+            -webkit-appearance: none;
+            height: 30px;
+            border-radius: 999px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 900;
+            color: #94a3b8;
+            background: #1e293b;
+            touch-action: manipulation;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .army-swatch:active { transform: scale(0.92); }
+        .army-swatch.active {
+            transform: scale(1.1);
+            box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #38bdf8;
+        }
+        .army-swatch[data-color="black"]  { background: #090d16; border-color: #64748b; }
+        .army-swatch[data-color="white"]  { background: #f8fafc; }
+        .army-swatch[data-color="red"]    { background: #ef4444; }
+        .army-swatch[data-color="blue"]   { background: #3b82f6; }
+        .army-swatch[data-color="green"]  { background: #22c55e; }
+        .army-swatch[data-color="yellow"] { background: #eab308; }
+
+        .nick-input {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 7px 10px;
+            color: #f8fafc;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .nick-input:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+
+        .room-players-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .room-player-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid #334155;
+            border-radius: 999px;
+            padding: 3px 9px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
 
         /* =========================================================
            TOAST FIXO INFERIOR (NUNCA MOVE O LAYOUT)
@@ -2606,7 +2780,7 @@
                 </div>
                 <div class="brand-text">
                     <h1>War Companion</h1>
-                    <p>Batalha de Dados • <button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.29-build0058</button></p>
+                    <p><button id="btn-changelog" type="button" class="btn-version-link" title="Ver changelog">v2026.12.29-build0059</button></p>
                 </div>
             </div>
             <div class="header-actions">
@@ -2663,9 +2837,9 @@
             </button>
 
             <div class="duel-headers">
-                <span class="col-label atk">Ataque (Vermelho)</span>
+                <span class="col-label atk">Ataque<span id="atk-player-tag"></span></span>
                 <span class="vs-small">VS</span>
-                <span class="col-label def">Defesa (Amarelo)</span>
+                <span class="col-label def">Defesa<span id="def-player-tag"></span></span>
             </div>
 
             <!-- 3 linhas de duelo lado a lado -->
@@ -2813,7 +2987,7 @@
         <!-- Rodapé com botão de auditoria -->
         <footer class="footer">
             <p class="footer-note">
-                Empate sempre favorece a <strong>Defesa</strong>. Salvo localmente no aparelho.
+                Desenvolvido por <strong>DzAlves</strong>.
             </p>
         </footer>
     </main>
@@ -2877,6 +3051,10 @@
             <p style="margin-bottom:6px;">Histórico de alterações do <strong>War Companion</strong>.</p>
             <div class="modal-body-scroll">
                 <div class="changelog-list" style="max-height:55dvh;">
+                <div class="changelog-item">
+                    <strong>v2026.12.29-build0059</strong>
+                    Adicionada identificação opcional de <strong>cor do exército</strong> e <strong>nickname</strong> na Sala ao Vivo, com marcação automática de atacante/defensor ao tocar nos dados, bolinhas de cor nos históricos de batalhas e trocas, lista de jogadores conectados e avisos de turno na mesa.
+                </div>
                 <div class="changelog-item">
                     <strong>v2026.12.29-build0058</strong>
                     Adicionada a <strong>Sala ao Vivo (P2P)</strong> em tempo real entre celulares com código de sala, link direto e <strong>QR Code</strong> automático, além de reconexão automática após recarregar a página (F5). Melhoramos o aviso dos efeitos especiais para aparecer diretamente sobre o quadro de <strong>Resultado da Batalha</strong>, adicionamos rachadura nos dados amarelos na <strong>Conquista Esmagadora</strong>, mudamos o <strong>Ver ordem original</strong> para funcionar enquanto segura o botão (ocultando os placares durante a espiada), corrigimos a persistência do histórico ao reabrir o app e garantimos dados quadrados em navegadores antigos.
@@ -3214,11 +3392,30 @@
         <div class="modal-box">
             <h3 id="room-title">Sala ao Vivo (Mesa)</h3>
             <p style="margin-bottom:10px;">Sincronize dados, trocas e turnos em tempo real entre celulares.</p>
+            
+            <div class="profile-box">
+                <div class="calc-section-lbl" style="margin-bottom:4px;">
+                    <span>Seu Exército (Opcional)</span>
+                    <span id="profile-army-label" style="color:#38bdf8;">Sem cor</span>
+                </div>
+                <div class="army-picker" role="group" aria-label="Escolha a cor do seu exército">
+                    <button type="button" class="army-swatch active" data-color="" title="Nenhuma">✕</button>
+                    <button type="button" class="army-swatch" data-color="black" title="Preto"></button>
+                    <button type="button" class="army-swatch" data-color="white" title="Branco"></button>
+                    <button type="button" class="army-swatch" data-color="red" title="Vermelho"></button>
+                    <button type="button" class="army-swatch" data-color="blue" title="Azul"></button>
+                    <button type="button" class="army-swatch" data-color="green" title="Verde"></button>
+                    <button type="button" class="army-swatch" data-color="yellow" title="Amarelo"></button>
+                </div>
+                <input id="input-player-nick" class="nick-input" type="text" maxlength="14" placeholder="Nickname opcional (ex: João)">
+            </div>
 
             <div id="room-active-panel" class="room-code-box" style="display:none;">
                 <div class="room-code-lbl">Código da Sala</div>
                 <div id="room-code-display" class="room-code-val">----</div>
                 <div id="room-status-display" class="room-status-txt">Aguardando jogadores...</div>
+                
+                <div id="room-players-list" class="room-players-list"></div>
 
                 <div id="room-qr-wrap" class="room-qr-wrap" aria-label="QR Code para entrar na sala">
                     <div id="room-qr-code"></div>
@@ -3232,6 +3429,10 @@
             </div>
 
             <div id="room-setup-panel">
+                <button id="btn-room-reopen" type="button" class="btn btn-secondary" style="display:none;width:100%;margin-bottom:8px;padding:11px;font-size:13px;border-color:rgba(56,189,248,0.55);color:#38bdf8;">
+                    Reabrir Sala Anterior
+                </button>
+                
                 <button id="btn-room-create" type="button" class="btn btn-primary" style="width:100%;margin-bottom:12px;padding:11px;font-size:13px;">
                     Criar Nova Sala (Anfitrião)
                 </button>
@@ -3253,11 +3454,46 @@
         (() => {
             'use strict';
 
-            const APP_VERSION = 'v2026.12.29-build0058';
+            const APP_VERSION = 'v2026.12.29-build0059';
             const STORAGE_KEY = 'war_companion_v2';
             const HOLD_UNLOCK_MS = 650;
             const BATTLE_HISTORY_LIMIT = 20;
             const DEBUG_LOG_LIMIT = 150;
+            
+            const ARMY_COLORS = {
+                black: 'Preto',
+                white: 'Branco',
+                red: 'Vermelho',
+                blue: 'Azul',
+                green: 'Verde',
+                yellow: 'Amarelo'
+            };
+
+            function escapeHtml(str) {
+                return String(str || '').replace(/[&<>"']/g, ch => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[ch]));
+            }
+
+            function getMyIdentity() {
+                const color = ARMY_COLORS[state.playerColor] ? state.playerColor : null;
+                const nick = typeof state.playerNick === 'string' ? state.playerNick.trim().slice(0, 14) : '';
+                if (!color && !nick) return null;
+                return { color, nick };
+            }
+
+            function renderArmyDotHtml(color) {
+                if (!color || !ARMY_COLORS[color]) return '';
+                return `<span class="army-dot ${color}" title="Exército ${ARMY_COLORS[color]}" aria-hidden="true"></span>`;
+            }
+
+            function formatActorLabel(actor) {
+                if (!actor) return '';
+                const cName = actor.color ? ARMY_COLORS[actor.color] : '';
+                if (actor.nick && cName) return `${actor.nick} (${cName})`;
+                return actor.nick || cName || '';
+            }
+
 			
 			window.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) {
@@ -3477,6 +3713,11 @@
 
             function defaultState() {
                 return {
+                    playerColor: null,
+                    playerNick: '',
+                    atkActor: null,
+                    defActor: null,
+                    lastResetColor: null,
                     red: [null, null, null],
                     yellow: [null, null, null],
                     trades: [],
@@ -3504,10 +3745,10 @@
                 return rawTrades
                     .map(item => {
                         if (Number.isInteger(item) && item > 0) {
-                            return { value: item, time: '' };
+                            return { value: item, time: '', color : null };
                         }
                         if (item && Number.isInteger(item.value) && item.value > 0) {
-                            return { value: item.value, time: typeof item.time === 'string' ? item.time : '' };
+                            return { value: item.value, time: typeof item.time === 'string' ? item.time : '', color: item.color && ARMY_COLORS[item.color] ? item.color : null };
                         }
                         return null;
                     })
@@ -3533,7 +3774,13 @@
                     const raw = localStorage.getItem(STORAGE_KEY);
                     if (!raw) return defaultState();
                     const parsed = JSON.parse(raw);
-
+                    
+                    const playerColor = parsed.playerColor && ARMY_COLORS[parsed.playerColor] ? parsed.playerColor : null;
+                    const playerNick = typeof parsed.playerNick === 'string' ? parsed.playerNick : '';
+                    const atkActor = null;
+                    const defActor = null;
+                    const lastResetColor = parsed.lastResetColor && ARMY_COLORS[parsed.lastResetColor] ? parsed.lastResetColor : null;
+                    
                     const red = Array.isArray(parsed.red) && parsed.red.length === 3 && parsed.red.every(isValidDieValue)
                         ? parsed.red : [null, null, null];
                     const yellow = Array.isArray(parsed.yellow) && parsed.yellow.length === 3 && parsed.yellow.every(isValidDieValue)
@@ -3586,7 +3833,7 @@
                     const debugLog = Array.isArray(parsed.debugLog)
                         ? parsed.debugLog.filter(x => x && typeof x === 'object').slice(0, DEBUG_LOG_LIMIT)
                         : [];
-                    return { red, yellow, trades, battleHistory, sorted, unsortedView, preSort: validPreSort, battleResult: validBattleResult, soundEnabled, vibrateEnabled, battleEffectsEnabled, battleFxKind, debugLogEnabled, debugLog, match };
+                    return { playerColor, playerNick, atkActor, defActor, lastResetColor, red, yellow, trades, battleHistory, sorted, unsortedView, preSort: validPreSort, battleResult: validBattleResult, soundEnabled, vibrateEnabled, battleEffectsEnabled, battleFxKind, debugLogEnabled, debugLog, match };
                 } catch (err) {
                     return defaultState();
                 }
@@ -4016,7 +4263,15 @@
                 const anyActive = [...state.red, ...state.yellow].some(v => v !== null);
                 btn.disabled = !anyActive;
                 if (!anyActive && isResetConfirming) clearResetConfirm();
+
+                if (!isResetConfirming) {
+                    const dotHtml = state.lastResetColor && ARMY_COLORS[state.lastResetColor]
+                        ? `<span class="army-dot ${state.lastResetColor} reset-by-dot" title="Último reset: Exército ${ARMY_COLORS[state.lastResetColor]}" aria-hidden="true"></span>`
+                        : '';
+                    btn.innerHTML = RESET_DEFAULT_HTML + dotHtml;
+                }
             }
+
 
             function triggerLockShake(color, index) {
                 const selector = `.die[data-color="${color}"][data-index="${index}"]`;
@@ -4678,9 +4933,45 @@
                 } else {
                     applyCrackedDice(null);
                 }
+                
+                const atkTagEl = document.getElementById('atk-player-tag');
+                const defTagEl = document.getElementById('def-player-tag');
+                const renderColTag = (actor) => {
+                    if (!actor || (!actor.color && !actor.nick)) return '';
+                    const dot = renderArmyDotHtml(actor.color);
+                    const label = escapeHtml(actor.nick || ARMY_COLORS[actor.color] || '');
+                    return `<span class="col-player-tag">${dot}${label}</span>`;
+                };
+                if (atkTagEl) atkTagEl.innerHTML = renderColTag(state.atkActor);
+                if (defTagEl) defTagEl.innerHTML = renderColTag(state.defActor);
+                
+            }
+            
+            function ensureMatchActiveForRoll() {
+                const st = state.match.status;
+                if (st === 'paused' || st === 'ended') {
+                    playSound('lock');
+                    showToast(st === 'paused'
+                        ? 'Partida pausada — retome para rolar dados'
+                        : 'Partida encerrada — clique em Nova Partida');
+                    return false;
+                }
+                if (st === 'idle') {
+                    const now = Date.now();
+                    state.match.status = 'running';
+                    state.match.startedAt = now;
+                    state.match.elapsedMs = 0;
+                    state.match.lastResumedAt = now;
+                    state.match.turns = 0;
+                    renderMatch();
+                    showToast('Partida iniciada automaticamente!');
+                    notifyRoomEvent('iniciou a partida');
+                }
+                return true;
             }
 
             function rollDie(color, index) {
+                if (!ensureMatchActiveForRoll()) return;
                 hideBattleFxOverlay();
                 playSound('die');
                 state[color][index] = rollDieFair();
@@ -4691,6 +4982,11 @@
                 state.battleFxKind = null;
                 state.battleResult = null;
                 logAction('rollDie', `${color}[${index}]=${rolledVal}`);
+                const me = getMyIdentity();
+                if (me) {
+                    if (color === 'red') state.atkActor = me;
+                    else if (color === 'yellow') state.defActor = me;
+                }
                 saveState();
                 renderDice();
                 animateDie(color, index);
@@ -4770,6 +5066,14 @@
             function handleRollAll() {
                 clearResetConfirm();
                 clearMatchEndConfirm();
+                const st = state.match.status;
+                if (st === 'paused' || st === 'ended') {
+                    playSound('lock');
+                    showToast(st === 'paused'
+                        ? 'Partida pausada — retome para rolar dados'
+                        : 'Partida encerrada — clique em Nova Partida');
+                    return;
+                }
 
                 if (!isRollAllConfirming) {
                     playSound('warn');
@@ -4785,8 +5089,11 @@
                 }
 
                 clearRollAllConfirm();
+                if (!ensureMatchActiveForRoll()) return;
                 hideBattleFxOverlay();
                 recordBattleSnapshot('roll_all');
+                state.atkActor = getMyIdentity();
+                state.defActor = null;
 
                 const newRed = [rollDieFair(), rollDieFair(), rollDieFair()];
                 const newYellow = [rollDieFair(), rollDieFair(), rollDieFair()];
@@ -4849,7 +5156,11 @@
                     }
                 });
 
+                notifyRoomEvent('resetou os dados')
                 playSound('reset');
+                state.atkActor = null;
+                state.defActor = null;
+                state.lastResetColor = state.playerColor && ARMY_COLORS[state.playerColor] ? state.playerColor : null;
                 state.red = [null, null, null];
                 state.yellow = [null, null, null];
                 state.sorted = false;
@@ -4876,7 +5187,9 @@
                         atkLoss: Number.isInteger(item.atkLoss) && item.atkLoss >= 0 ? item.atkLoss : 0,
                         defLoss: Number.isInteger(item.defLoss) && item.defLoss >= 0 ? item.defLoss : 0,
                         duels: Number.isInteger(item.duels) && item.duels >= 0 ? item.duels : 0,
-                        sorted: Boolean(item.sorted)
+                        sorted: Boolean(item.sorted),
+                        atkColor: item.atkColor && ARMY_COLORS[item.atkColor] ? item.atkColor : null,
+                        defColor: item.defColor && ARMY_COLORS[item.defColor] ? item.defColor : null,
                     }));
             }
 
@@ -4920,7 +5233,9 @@
                     atkLoss: snapRes.atkLoss,
                     defLoss: snapRes.defLoss,
                     duels: snapRes.duelsCount,
-                    sorted: Boolean(state.sorted)
+                    sorted: Boolean(state.sorted),
+                    atkColor: state.atkActor ? state.atkActor.color : null,
+                    defColor: state.defActor ? state.defActor.color : null
                 };
 
                 if (!Array.isArray(state.battleHistory)) state.battleHistory = [];
@@ -4972,7 +5287,7 @@
                                 </span>
                             </div>
                             <div class="battle-hist-main">
-                                <span><span class="battle-hist-atk">ATK [${formatDiceGroup(item.red)}]</span> vs <span class="battle-hist-def">DEF [${formatDiceGroup(item.yellow)}]</span></span>
+                                <span><span class="battle-hist-atk">ATK [${formatDiceGroup(item.red)}]${renderArmyDotHtml(item.atkColor)}</span> vs <span class="battle-hist-def">${renderArmyDotHtml(item.defColor)}DEF [${formatDiceGroup(item.yellow)}]</span></span>
                                 <span>${lossText}</span>
                             </div>
                         </div>
@@ -4992,7 +5307,7 @@
                 const lastMetaEl = document.getElementById('trade-last-meta');
                 if (last) {
                     const timePart = last.time ? ` às ${last.time}` : '';
-                    lastMetaEl.textContent = `${last.value} exércitos${timePart}`;
+                    lastMetaEl.innerHTML = `${renderArmyDotHtml(last.color)} ${last.value} exércitos${timePart}`;
                 } else {
                     lastMetaEl.textContent = 'Nenhuma troca ainda';
                 }
@@ -5017,7 +5332,7 @@
                     const chip = document.createElement('div');
                     chip.className = 'hist-chip';
                     const timeHtml = t.time ? `<span class="chip-time">às ${t.time}</span>` : '';
-                    chip.innerHTML = `<span>#${i + 1}</span>${t.value} exércitos ${timeHtml}`;
+                    chip.innerHTML = `<span>#${i + 1}</span>${t.value} exércitos ${timeHtml}${renderArmyDotHtml(t.color)}`;
                     chips.appendChild(chip);
                 }
             }
@@ -5084,7 +5399,7 @@
                     btnPause.disabled = true;
                     btnEnd.disabled = false;
                 } else {
-                    btnStart.textContent = 'Iniciar';
+                    btnStart.textContent = m.status === 'ended' ? 'Nova Partida' : 'Iniciar';
                     btnStart.disabled = false;
                     btnPause.disabled = true;
                     btnEnd.disabled = true;
@@ -5104,6 +5419,7 @@
                     m.status = 'running';
                     m.lastResumedAt = now;
                     showToast('Partida retomada');
+                    notifyRoomEvent('retomou a partida');
                 } else {
                     m.status = 'running';
                     m.startedAt = now;
@@ -5111,11 +5427,13 @@
                     m.lastResumedAt = now;
                     m.turns = 0;
                     showToast('Partida iniciada!');
+                    notifyRoomEvent('iniciou a partida');
                 }
                 playSound('matchStart');
                 saveState();
                 renderMatch();
             }
+
 
             function handleMatchPause() {
                 clearAllConfirms();
@@ -5129,7 +5447,9 @@
                 saveState();
                 renderMatch();
                 showToast('Partida pausada');
+                notifyRoomEvent('pausou a partida');
             }
+
 
             function handleMatchEnd() {
                 clearResetConfirm();
@@ -5158,15 +5478,17 @@
                 saveState();
                 renderMatch();
                 showToast('Partida encerrada');
+                notifyRoomEvent('encerrou a partida');
             }
 
             function handleNewTurn() {
-				if (state.match.status !== 'running') return;
+                if (state.match.status !== 'running') return;
                 clearAllConfirms();
                 playSound('turn');
                 state.match.turns += 1;
                 saveState();
                 renderMatch();
+                notifyRoomEvent(`avançou para o Turno ${state.match.turns}`);
             }
 
             function handleUndoTurn() {
@@ -5261,7 +5583,8 @@
                 playSound('tradeAdd');
                 state.trades.push({
                     value: getTradeValue(state.trades.length + 1),
-                    time: formatTimeHHMM(Date.now())
+                    time: formatTimeHHMM(Date.now()),
+                    color: state.playerColor || null
                 });
                 saveState();
                 renderTrades();
@@ -5728,7 +6051,8 @@
                         playSound('tradeAdd');
                         state.trades.push({
                             value: getTradeValue(state.trades.length + 1),
-                            time: formatTimeHHMM(Date.now())
+                            time: formatTimeHHMM(Date.now()),
+                            color: state.playerColor || null
                         });
                         saveState();
                         renderTrades();
@@ -5754,6 +6078,7 @@
             let guestConnection = null;
             let currentRoomCode = null;
             let isRoomHost = false;
+            const roomMembers = new Map();
             
             let guestReconnectTimer = null;
             let guestReconnectAttempts = 0;
@@ -5787,6 +6112,9 @@
 
             function getSharedPayload() {
                 return {
+                    atkActor: state.atkActor,
+                    defActor: state.defActor,
+                    lastResetColor: state.lastResetColor,
                     red: state.red,
                     yellow: state.yellow,
                     trades: state.trades,
@@ -5803,8 +6131,8 @@
             function applyRemotePayload(data) {
                 if (!data || typeof data !== 'object') return;
                 const prevFx = state.battleFxKind;
-                const prevRed = JSON.stringify(state.red);
-                const prevYellow = JSON.stringify(state.yellow);
+                const prevRedArr = [...state.red];
+                const prevYellowArr = [...state.yellow];
 
                 isApplyingRemoteState = true;
                 try {
@@ -5817,6 +6145,9 @@
                     state.preSort = data.preSort || null;
                     state.battleResult = data.battleResult || null;
                     state.battleFxKind = data.battleFxKind || null;
+                    state.atkActor = data.atkActor || null;
+                    state.defActor = data.defActor || null;
+                    state.lastResetColor = data.lastResetColor && ARMY_COLORS[data.lastResetColor] ? data.lastResetColor : null;
                     if (data.match && typeof data.match === 'object') state.match = data.match;
 
                     saveState();
@@ -5825,22 +6156,29 @@
                     renderTrades();
                     renderMatch();
 
-                    const diceChanged = prevRed !== JSON.stringify(state.red) || prevYellow !== JSON.stringify(state.yellow);
-                    if (diceChanged && state.red.some(v => v !== null)) {
-                        playSound(state.sorted ? 'rollAll' : 'die');
-                        ['red', 'yellow'].forEach(c => {
-                            for (let i = 0; i < 3; i++) {
-                                if (state[c][i] !== null) animateDie(c, i);
-                            }
-                        });
+                    const changedSlots = [];
+                    for (let i = 0; i < 3; i++) {
+                        if (state.red[i] !== null && state.red[i] !== prevRedArr[i]) {
+                            changedSlots.push(['red', i]);
+                        }
+                        if (state.yellow[i] !== null && state.yellow[i] !== prevYellowArr[i]) {
+                            changedSlots.push(['yellow', i]);
+                        }
                     }
+
+                    if (changedSlots.length > 0) {
+                        playSound(changedSlots.length > 1 ? 'rollAll' : 'die');
+                        changedSlots.forEach(([c, i]) => animateDie(c, i));
+                    }
+
                     if (state.battleFxKind && state.battleFxKind !== prevFx) {
-                        triggerSpecialBattleEffect(state.battleFxKind, diceChanged ? 650 : 0, false);
+                        triggerSpecialBattleEffect(state.battleFxKind, changedSlots.length > 0 ? 650 : 0, false);
                     }
                 } finally {
                     isApplyingRemoteState = false;
                 }
             }
+
 
             function broadcastRoomState() {
                 const msg = { type: 'SYNC_STATE', payload: getSharedPayload() };
@@ -5853,6 +6191,26 @@
                     try { guestConnection.send(msg); } catch (_) {}
                 }
             }
+            
+                        function notifyRoomEvent(actionText) {
+                if (!currentRoomCode) return;
+                const me = getMyIdentity();
+                if (!me) return;
+                const who = formatActorLabel(me);
+                if (!who) return;
+
+                const msg = { type: 'ROOM_EVENT', text: `${who} ${actionText}` };
+                if (isRoomHost) {
+                    hostConnections.forEach(conn => {
+                        if (conn && conn.open) {
+                            try { conn.send(msg); } catch (_) {}
+                        }
+                    });
+                } else if (guestConnection && guestConnection.open) {
+                    try { guestConnection.send(msg); } catch (_) {}
+                }
+            }
+
             
             function getRoomShareUrl(code) {
                 const url = new URL(window.location.href);
@@ -5893,7 +6251,24 @@
                 if (!btnLive) return;
 
                 const active = Boolean(currentRoomCode);
-                btnLive.classList.toggle('connected', active);
+                const isHostReady = isRoomHost && Boolean(peerInstance && peerInstance.open);
+                const isGuestReady = !isRoomHost && Boolean(guestConnection && guestConnection.open);
+                const isOnline = active && (isHostReady || isGuestReady);
+                const isReconnecting = active && !isOnline;
+                
+                const btnReopen = document.getElementById('btn-room-reopen');
+                const lastHost = getLastHostCode();
+                if (btnReopen) {
+                    if (!active && lastHost) {
+                        btnReopen.style.display = 'inline-flex';
+                        btnReopen.textContent = `Reabrir Sala ${lastHost} (Anfitrião)`;
+                    } else {
+                        btnReopen.style.display = 'none';
+                    }
+                }
+
+                btnLive.classList.toggle('connected', isOnline);
+                btnLive.classList.toggle('reconnecting', isReconnecting);
                 if (activePanel) activePanel.style.display = active ? 'block' : 'none';
                 if (setupPanel) setupPanel.style.display = active ? 'none' : 'block';
                 if (codeDisp) codeDisp.textContent = currentRoomCode || '----';
@@ -5934,8 +6309,17 @@
             }
 
             function leaveRoom(silent = false) {
+                if (!silent && isRoomHost) {
+                    hostConnections.forEach(c => {
+                        if (c && c.open) {
+                            try { c.send({ type: 'ROOM_CLOSED' }); } catch (_) {}
+                        }
+                    });
+                }
+
                 clearGuestReconnect();
-                
+                roomMembers.clear();
+
                 if (guestConnection) {
                     try { guestConnection.close(); } catch (_) {}
                     guestConnection = null;
@@ -5952,8 +6336,21 @@
                 updateRoomUI();
                 if (!silent) {
                     try { history.replaceState(null, '', window.location.pathname); } catch (_) {}
-                    showToast('Desconectado da sala');
+                    showToast('Sala encerrada');
                 }
+            }
+            
+            const LAST_HOST_CODE_KEY = 'war_companion_last_host_code';
+
+            function getLastHostCode() {
+                try { return localStorage.getItem(LAST_HOST_CODE_KEY) || ''; } catch (_) { return ''; }
+            }
+
+            function setLastHostCode(code) {
+                try {
+                    if (code) localStorage.setItem(LAST_HOST_CODE_KEY, code);
+                    else localStorage.removeItem(LAST_HOST_CODE_KEY);
+                } catch (_) {}
             }
 
             function createHostRoom(customCode = null) {
@@ -5966,10 +6363,13 @@
                 currentRoomCode = code;
                 isRoomHost = true;
                 saveSessionRoom();
+                setLastHostCode(code);
                 updateRoomUI();
 
                 peerInstance = new Peer(ROOM_PREFIX + code);
                 peerInstance.on('open', () => {
+                    sendHelloToRoom();
+                    renderRoomMembers();
                     updateRoomUI();
                     showToast(`Sala ${code} criada!`);
                 });
@@ -5979,11 +6379,23 @@
                         updateRoomUI();
                         showToast('Novo jogador entrou na sala!');
                         conn.send({ type: 'SYNC_STATE', payload: getSharedPayload() });
+                        renderRoomMembers();
+                        sendHelloToRoom();
                     });
                     conn.on('data', (msg) => {
-                        if (msg && msg.type === 'SYNC_STATE') {
+                        if (!msg || typeof msg !== 'object') return;
+                        if (msg.type === 'SYNC_STATE') {
                             applyRemotePayload(msg.payload);
-                            // Repassa para outros convidados conectados
+                            hostConnections.forEach(other => {
+                                if (other !== conn && other.open) {
+                                    try { other.send(msg); } catch (_) {}
+                                }
+                            });
+                        } else if (msg.type === 'HELLO') {
+                            roomMembers.set(conn.peer, msg.profile || null);
+                            renderRoomMembers();
+                        } else if (msg.type === 'ROOM_EVENT' && msg.text) {
+                            showToast(msg.text);
                             hostConnections.forEach(other => {
                                 if (other !== conn && other.open) {
                                     try { other.send(msg); } catch (_) {}
@@ -5993,6 +6405,8 @@
                     });
                     conn.on('close', () => {
                         hostConnections = hostConnections.filter(c => c !== conn);
+                        roomMembers.delete(conn.peer);
+                        renderRoomMembers();
                         updateRoomUI();
                         showToast('Um jogador saiu da sala');
                     });
@@ -6021,13 +6435,24 @@
                 guestConnection.on('open', () => {
                     const wasReconnecting = guestReconnectAttempts > 0;
                     clearGuestReconnect();
+                    sendHelloToRoom();
+                    renderRoomMembers();
                     updateRoomUI();
                     showToast(wasReconnecting ? `Reconectado à sala ${code}!` : `Conectado à sala ${code}!`);
                 });
 
                 guestConnection.on('data', (msg) => {
-                    if (msg && msg.type === 'SYNC_STATE') {
+                    if (!msg || typeof msg !== 'object') return;
+                    if (msg.type === 'SYNC_STATE') {
                         applyRemotePayload(msg.payload);
+                    } else if (msg.type === 'HELLO') {
+                        roomMembers.set(guestConnection.peer, msg.profile || null);
+                        renderRoomMembers();
+                    } else if (msg.type === 'ROOM_EVENT' && msg.text) {
+                        showToast(msg.text);
+                    } else if (msg.type === 'ROOM_CLOSED') {
+                        showToast('O anfitrião encerrou a sala');
+                        leaveRoom(true);
                     }
                 });
 
@@ -6078,9 +6503,84 @@
                 });
             }
                 
-            // Listeners do modal de Sala ao Vivo
+            function updateProfileUI() {
+                const c = state.playerColor;
+                const lbl = document.getElementById('profile-army-label');
+                const btnLive = document.getElementById('btn-live-room');
+                if (lbl) lbl.textContent = c && ARMY_COLORS[c] ? ARMY_COLORS[c] : 'Sem cor';
+                if (btnLive) {
+                    btnLive.classList.remove('army-black', 'army-white', 'army-red', 'army-blue', 'army-green', 'army-yellow');
+                    if (c && ARMY_COLORS[c]) {
+                        btnLive.classList.add(`army-${c}`);
+                    }
+                }
+                document.querySelectorAll('.army-swatch').forEach(btn => {
+                    btn.classList.toggle('active', (btn.dataset.color || null) === (c || null));
+                });
+                const nickInput = document.getElementById('input-player-nick');
+                if (nickInput && document.activeElement !== nickInput) {
+                    nickInput.value = state.playerNick || '';
+                }
+            }
+
+            function renderRoomMembers() {
+                const listEl = document.getElementById('room-players-list');
+                if (!listEl) return;
+                if (!currentRoomCode) {
+                    listEl.innerHTML = '';
+                    return;
+                }
+                const chips = [];
+                const me = getMyIdentity();
+                chips.push(`<span class="room-player-chip">${renderArmyDotHtml(me && me.color)}${escapeHtml((me && me.nick) || 'Você')}</span>`);
+                roomMembers.forEach((info) => {
+                    const name = (info && info.nick) || (info && info.color && ARMY_COLORS[info.color]) || 'Jogador';
+                    chips.push(`<span class="room-player-chip">${renderArmyDotHtml(info && info.color)}${escapeHtml(name)}</span>`);
+                });
+                listEl.innerHTML = chips.join('');
+            }
+
+            function sendHelloToRoom() {
+                const msg = { type: 'HELLO', profile: getMyIdentity() };
+                if (isRoomHost) {
+                    hostConnections.forEach(c => { if (c && c.open) try { c.send(msg); } catch (_) {} });
+                } else if (guestConnection && guestConnection.open) {
+                    try { guestConnection.send(msg); } catch (_) {}
+                }
+            }
+
+            document.querySelectorAll('.army-swatch').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.playerColor = btn.dataset.color || null;
+                    playSound('turn');
+                    saveState();
+                    updateProfileUI();
+                    renderRoomMembers();
+                    sendHelloToRoom();
+                });
+            });
+
+            const inputPlayerNick = document.getElementById('input-player-nick');
+            if (inputPlayerNick) {
+                inputPlayerNick.addEventListener('input', () => {
+                    state.playerNick = inputPlayerNick.value.slice(0, 14);
+                    saveState();
+                    renderRoomMembers();
+                    sendHelloToRoom();
+                });
+            }
+            updateProfileUI();
+
             const roomModal = document.getElementById('room-modal');
             const btnLiveRoom = document.getElementById('btn-live-room');
+            
+            const btnReopenEl = document.getElementById('btn-room-reopen');
+                if (btnReopenEl) {
+                    btnReopenEl.addEventListener('click', () => {
+                        const last = getLastHostCode();
+                        if (last) createHostRoom(last);
+                    });
+                }
             
             if (btnLiveRoom && roomModal) {
                 btnLiveRoom.addEventListener('click', () => {
