@@ -2396,6 +2396,20 @@
             flex-shrink: 0;
             margin-top: 4px;
         }
+		
+		#room-modal .modal-body-scroll {
+			flex: 1 1 auto;
+			min-height: 0;
+			overflow-y: auto;
+			-webkit-overflow-scrolling: touch;
+			padding-right: 4px;
+			margin-bottom: 10px;
+		}
+
+		#room-modal .modal-actions {
+			flex-shrink: 0;
+			margin-top: 4px;
+		}
 
         .changelog-item {
             background: rgba(15, 23, 42, 0.72);
@@ -3386,58 +3400,60 @@
         <div class="modal-box">
             <h3 id="room-title">Sala ao Vivo (Mesa)</h3>
             <p style="margin-bottom:10px;">Sincronize dados, trocas e turnos em tempo real entre celulares.</p>
-            
-            <div class="profile-box">
-                <div class="calc-section-lbl" style="margin-bottom:4px;">
-                    <span>Seu Exército (Opcional)</span>
-                    <span id="profile-army-label" style="color:#38bdf8;">Sem cor</span>
-                </div>
-                <div class="army-picker" role="group" aria-label="Escolha a cor do seu exército">
-                    <button type="button" class="army-swatch active" data-color="" title="Nenhuma">✕</button>
-                    <button type="button" class="army-swatch" data-color="black" title="Preto"></button>
-                    <button type="button" class="army-swatch" data-color="white" title="Branco"></button>
-                    <button type="button" class="army-swatch" data-color="red" title="Vermelho"></button>
-                    <button type="button" class="army-swatch" data-color="blue" title="Azul"></button>
-                    <button type="button" class="army-swatch" data-color="green" title="Verde"></button>
-                    <button type="button" class="army-swatch" data-color="yellow" title="Amarelo"></button>
-                </div>
-                <input id="input-player-nick" class="nick-input" type="text" maxlength="14" placeholder="Nickname opcional (ex: João)">
-            </div>
+            <div class="modal-body-scroll">
+			
+				<div class="profile-box">
+					<div class="calc-section-lbl" style="margin-bottom:4px;">
+						<span>Seu Exército (Opcional)</span>
+						<span id="profile-army-label" style="color:#38bdf8;">Sem cor</span>
+					</div>
+					<div class="army-picker" role="group" aria-label="Escolha a cor do seu exército">
+						<button type="button" class="army-swatch active" data-color="" title="Nenhuma">✕</button>
+						<button type="button" class="army-swatch" data-color="black" title="Preto"></button>
+						<button type="button" class="army-swatch" data-color="white" title="Branco"></button>
+						<button type="button" class="army-swatch" data-color="red" title="Vermelho"></button>
+						<button type="button" class="army-swatch" data-color="blue" title="Azul"></button>
+						<button type="button" class="army-swatch" data-color="green" title="Verde"></button>
+						<button type="button" class="army-swatch" data-color="yellow" title="Amarelo"></button>
+					</div>
+					<input id="input-player-nick" class="nick-input" type="text" maxlength="14" placeholder="Nickname opcional (ex: João)">
+				</div>
 
-            <div id="room-active-panel" class="room-code-box" style="display:none;">
-                <div class="room-code-lbl">Código da Sala</div>
-                <div id="room-code-display" class="room-code-val">----</div>
-                <div id="room-status-display" class="room-status-txt">Aguardando jogadores...</div>
-                
-                <div id="room-players-list" class="room-players-list"></div>
+				<div id="room-active-panel" class="room-code-box" style="display:none;">
+					<div class="room-code-lbl">Código da Sala</div>
+					<div id="room-code-display" class="room-code-val">----</div>
+					<div id="room-status-display" class="room-status-txt">Aguardando jogadores...</div>
+					
+					<div id="room-players-list" class="room-players-list"></div>
 
-                <div id="room-qr-wrap" class="room-qr-wrap" aria-label="QR Code para entrar na sala">
-                    <div id="room-qr-code"></div>
-                    <span class="room-qr-hint">Aponte a câmera p/ entrar</span>
-                </div>
+					<div id="room-qr-wrap" class="room-qr-wrap" aria-label="QR Code para entrar na sala">
+						<div id="room-qr-code"></div>
+						<span class="room-qr-hint">Aponte a câmera p/ entrar</span>
+					</div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;">
-                    <button id="btn-room-copy-link" type="button" class="btn-sm btn-trade-add" style="padding:9px;">Copiar Link</button>
-                    <button id="btn-room-leave" type="button" class="btn-sm btn-trade-danger" style="padding:9px;">Sair da Sala</button>
-                </div>
-            </div>
+					<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;">
+						<button id="btn-room-copy-link" type="button" class="btn-sm btn-trade-add" style="padding:9px;">Copiar Link</button>
+						<button id="btn-room-leave" type="button" class="btn-sm btn-trade-danger" style="padding:9px;">Sair da sala</button>
+					</div>
+				</div>
 
-            <div id="room-setup-panel">
-                <button id="btn-room-reopen" type="button" class="btn btn-secondary" style="display:none;width:100%;margin-bottom:8px;padding:11px;font-size:13px;border-color:rgba(56,189,248,0.55);color:#38bdf8;">
-                    Reabrir Sala Anterior
-                </button>
-                
-                <button id="btn-room-create" type="button" class="btn btn-primary" style="width:100%;margin-bottom:12px;padding:11px;font-size:13px;">
-                    Criar Nova Sala (Anfitrião)
-                </button>
+				<div id="room-setup-panel">
+					<button id="btn-room-reopen" type="button" class="btn btn-secondary" style="display:none;width:100%;margin-bottom:8px;padding:11px;font-size:13px;border-color:rgba(56,189,248,0.55);color:#38bdf8;">
+						Reabrir Sala Anterior
+					</button>
+					
+					<button id="btn-room-create" type="button" class="btn btn-primary" style="width:100%;margin-bottom:12px;padding:11px;font-size:13px;">
+						Criar Nova Sala (Anfitrião)
+					</button>
 
-                <div class="calc-section-lbl"><span>Ou entrar em uma sala existente</span></div>
-                <div class="room-join-row">
-                    <input id="input-room-code" class="room-input" type="text" maxlength="6" placeholder="CÓDIGO" inputmode="numeric">
-                    <button id="btn-room-join" type="button" class="btn btn-secondary" style="padding:10px 14px;font-size:13px;">Entrar</button>
-                </div>
-            </div>
-
+					<div class="calc-section-lbl"><span>Ou entrar em uma sala existente</span></div>
+					<div class="room-join-row">
+						<input id="input-room-code" class="room-input" type="text" maxlength="6" placeholder="CÓDIGO" inputmode="numeric">
+						<button id="btn-room-join" type="button" class="btn btn-secondary" style="padding:10px 14px;font-size:13px;">Entrar</button>
+					</div>
+				</div>
+			</div>
+			
             <div class="modal-actions" style="grid-template-columns: 1fr;">
                 <button id="room-close" type="button" class="btn btn-secondary" style="padding:10px;font-size:13px;">Fechar</button>
             </div>
@@ -3771,8 +3787,14 @@
                     
                     const playerColor = parsed.playerColor && ARMY_COLORS[parsed.playerColor] ? parsed.playerColor : null;
                     const playerNick = typeof parsed.playerNick === 'string' ? parsed.playerNick : '';
-                    const atkActor = null;
-                    const defActor = null;
+                    const normalizeActor = (a) => {
+                        if (!a || typeof a !== 'object') return null;
+                        const color = a.color && ARMY_COLORS[a.color] ? a.color : null;
+                        const nick = typeof a.nick === 'string' ? a.nick.trim().slice(0, 14) : '';
+                        return (color || nick) ? { color, nick } : null;
+                    };
+                    const atkActor = normalizeActor(parsed.atkActor);
+                    const defActor = normalizeActor(parsed.defActor);
                     const lastResetColor = parsed.lastResetColor && ARMY_COLORS[parsed.lastResetColor] ? parsed.lastResetColor : null;
                     
                     const red = Array.isArray(parsed.red) && parsed.red.length === 3 && parsed.red.every(isValidDieValue)
@@ -4969,6 +4991,40 @@
                 if (defTagEl) defTagEl.innerHTML = renderColTag(state.defActor);
                 
             }
+			
+			function isRoomNetworkReady() {
+				if (!currentRoomCode) return true;
+				if (isRoomHost) {
+					return Boolean(peerInstance && !peerInstance.destroyed && peerInstance.open);
+				}
+				const pongOk = lastHostPongAt === 0 || (Date.now() - lastHostPongAt) < 11000;
+				return Boolean(
+					peerInstance &&
+					!peerInstance.destroyed &&
+					guestConnection &&
+					guestConnection.open &&
+					pongOk
+				);
+			}
+
+			function reconnectRoomNow() {
+				if (!currentRoomCode) return;
+				if (isRoomHost) {
+					createHostRoom(currentRoomCode);
+				} else {
+					guestReconnectAttempts = 0;
+					connectToHost(currentRoomCode);
+				}
+				updateRoomUI();
+			}
+
+			function ensureNetworkReadyForRoll(tryReconnect = true) {
+				if (isRoomNetworkReady()) return true;
+				playSound('lock');
+				showToast('Sem conexão com a sala — reconectando...');
+				if (tryReconnect) reconnectRoomNow();
+				return false;
+			}
             
             function ensureMatchActiveForRoll() {
                 const st = state.match.status;
@@ -4993,8 +5049,9 @@
                 return true;
             }
 
-            function rollDie(color, index) {
-                if (!ensureMatchActiveForRoll()) return;
+			function rollDie(color, index) {
+				if (!ensureNetworkReadyForRoll(true)) return;
+				if (!ensureMatchActiveForRoll()) return;
                 hideBattleFxOverlay();
                 playSound('die');
                 state[color][index] = rollDieFair();
@@ -5088,9 +5145,13 @@
             }
 
             function handleRollAll() {
-                clearResetConfirm();
-                clearMatchEndConfirm();
-                const st = state.match.status;
+				clearResetConfirm();
+				clearMatchEndConfirm();
+				if (!ensureNetworkReadyForRoll(true)) {
+					clearRollAllConfirm();
+					return;
+				}
+				const st = state.match.status;
                 if (st === 'paused' || st === 'ended') {
                     playSound('lock');
                     showToast(st === 'paused'
@@ -6104,21 +6165,44 @@
             
             let guestReconnectTimer = null;
             let guestReconnectAttempts = 0;
-            const MAX_GUEST_RECONNECTS = 12; // ~30 segundos tentando reconectar
+            let guestJoinTimeoutTimer = null;
+            let guestHasConnectedOnce = false;
+            let guestIsJoiningInitial = false;
+            const MAX_GUEST_RECONNECTS = 4; // quedas após já ter conectado
+            const GUEST_JOIN_TIMEOUT_MS = 6500; // falha rápida na entrada inicial
+
+            function clearGuestJoinTimeout() {
+				if (guestJoinTimeoutTimer) {
+                    clearTimeout(guestJoinTimeoutTimer);
+                    guestJoinTimeoutTimer = null;
+                }
+                guestIsJoiningInitial = false;
+            }
 
             function clearGuestReconnect() {
+				clearGuestJoinTimeout();
                 if (guestReconnectTimer) {
                     clearTimeout(guestReconnectTimer);
                     guestReconnectTimer = null;
                 }
                 guestReconnectAttempts = 0;
             }
+			
+			function onGuestReconnectExhausted() {
+			  clearGuestReconnect();
+			  updateRoomStatusText('Sala indisponível após 12 tentativas. O anfitrião pode ter encerrado.');
+			  
+
+			  if (typeof openRoomModal === 'function') {
+				openRoomModal({ reason: 'host_lost' });
+			  }
+			}
 
             function scheduleGuestReconnect(code) {
                 if (!code || isRoomHost || currentRoomCode !== code) return;
                 if (guestReconnectAttempts >= MAX_GUEST_RECONNECTS) {
-                    showToast('Sala encerrada pelo anfitrião');
-                    leaveRoom(true);
+                    showToast('Não foi possível reconectar à sala.');
+                    onGuestReconnectExhausted();
                     return;
                 }
 
@@ -6167,10 +6251,20 @@
                     state.preSort = data.preSort || null;
                     state.battleResult = data.battleResult || null;
                     state.battleFxKind = data.battleFxKind || null;
-                    state.atkActor = data.atkActor || null;
-                    state.defActor = data.defActor || null;
-                    state.lastResetColor = data.lastResetColor && ARMY_COLORS[data.lastResetColor] ? data.lastResetColor : null;
-                    if (data.match && typeof data.match === 'object') state.match = data.match;
+                    const normalizeActor = (a) => {
+                        if (!a || typeof a !== 'object') return null;
+                        const color = a.color && ARMY_COLORS[a.color] ? a.color : null;
+                        const nick = typeof a.nick === 'string' ? a.nick.trim().slice(0, 14) : '';
+                        return (color || nick) ? { color, nick } : null;
+                    };
+                    if ('atkActor' in data) state.atkActor = normalizeActor(data.atkActor);
+                    if ('defActor' in data) state.defActor = normalizeActor(data.defActor);
+                    if ('lastResetColor' in data) {
+                        state.lastResetColor = data.lastResetColor && ARMY_COLORS[data.lastResetColor] ? data.lastResetColor : null;
+                    }
+                    if (data.match && typeof data.match === 'object') {
+                        state.match = { ...state.match, ...data.match };
+                    }
 
                     saveState();
                     renderDice();
@@ -6283,6 +6377,7 @@
                 const setupPanel = document.getElementById('room-setup-panel');
                 const codeDisp = document.getElementById('room-code-display');
                 const statusDisp = document.getElementById('room-status-display');
+				const btnLeave = document.getElementById('btn-room-leave');
                 if (!btnLive) return;
 
                 const active = Boolean(currentRoomCode);
@@ -6290,6 +6385,10 @@
                 const isGuestReady = !isRoomHost && Boolean(guestConnection && guestConnection.open);
                 const isOnline = active && (isHostReady || isGuestReady);
                 const isReconnecting = active && !isOnline;
+				
+				if (btnLeave) {
+                    btnLeave.textContent = isRoomHost ? 'Encerrar Sala' : 'Sair da Sala';
+                }
                 
                 const btnReopen = document.getElementById('btn-room-reopen');
                 const lastHost = getLastHostCode();
@@ -6317,14 +6416,15 @@
                     } else {
                         if (guestConnection && guestConnection.open) {
                             statusDisp.textContent = 'Conectado à mesa ao vivo ✓';
-                        } else if (guestReconnectAttempts > 0) {
+                        } else if (guestHasConnectedOnce && guestReconnectAttempts > 0) {
                             statusDisp.textContent = `Reconectando à sala (${guestReconnectAttempts}/${MAX_GUEST_RECONNECTS})...`;
                         } else {
-                            statusDisp.textContent = 'Conectando ao anfitrião...';
+                            statusDisp.textContent = 'Verificando sala...';
                         }
                     }
                 }
                 
+                renderRoomMembers();
                 renderRoomQRCode();
                 syncScreenWakeLock();
             }
@@ -6333,6 +6433,8 @@
             // MANTER TELA ACESA (WAKE LOCK) + RECONEXÃO AO VOLTAR
             // =========================================================
             let screenWakeLock = null;
+			
+			let hostHeartbeatTimer = null;
 
             async function syncScreenWakeLock() {
                 if (!('wakeLock' in navigator)) return;
@@ -6351,19 +6453,61 @@
                 } catch (_) {}
             }
 
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible') {
-                    syncScreenWakeLock();
-                    if (!currentRoomCode) return;
+            function reopenHostRoomIfNeeded() {
+				const code = currentRoomCode || (isRoomHost ? getLastHostCode() : '');
+				if (!code) return;
+				if (isRoomHost || (!currentRoomCode && getLastHostCode())) {
+					if (!peerInstance || peerInstance.destroyed || peerInstance.disconnected) {
+						createHostRoom(code);
+					}
+				}
+			}
 
-                    // Se voltou ao foco e a conexão caiu enquanto estava minimizado
-                    if (isRoomHost && (!peerInstance || peerInstance.destroyed || peerInstance.disconnected)) {
-                        createHostRoom(currentRoomCode);
-                    } else if (!isRoomHost && (!guestConnection || !guestConnection.open)) {
-                        connectToHost(currentRoomCode);
-                    }
-                }
-            });
+			document.addEventListener('visibilitychange', () => {
+				if (document.visibilityState === 'visible') {
+					syncScreenWakeLock();
+					if (!currentRoomCode) {
+						reopenHostRoomIfNeeded();
+						return;
+					}
+					if (isRoomHost) {
+						reopenHostRoomIfNeeded();
+					} else if (!guestConnection || !guestConnection.open) {
+						connectToHost(currentRoomCode);
+					}
+				}
+			});
+
+			window.addEventListener('online', () => {
+				reopenHostRoomIfNeeded();
+			});
+			
+			let lastHostPongAt = 0;
+
+			function startGuestHeartbeat() {
+				stopGuestHeartbeat();
+				lastHostPongAt = Date.now();
+				hostHeartbeatTimer = setInterval(() => {
+					if (isRoomHost || !currentRoomCode) return;
+					if (!guestConnection || !guestConnection.open) {
+						scheduleGuestReconnect(currentRoomCode);
+						return;
+					}
+					try { guestConnection.send({ type: 'PING', ts: Date.now() }); } catch (_) {}
+					if (Date.now() - lastHostPongAt > 11000) {
+						try { guestConnection.close(); } catch (_) {}
+						scheduleGuestReconnect(currentRoomCode);
+					}
+				}, 4000);
+			}
+
+			function stopGuestHeartbeat() {
+				if (hostHeartbeatTimer) {
+					clearInterval(hostHeartbeatTimer);
+					hostHeartbeatTimer = null;
+				}
+			}
+
             
             const SESSION_ROOM_KEY = 'war_companion_live_room';
 
@@ -6381,15 +6525,19 @@
             }
 
             function leaveRoom(silent = false) {
+				stopGuestHeartbeat();
                 if (!silent && isRoomHost) {
-                    hostConnections.forEach(c => {
-                        if (c && c.open) {
-                            try { c.send({ type: 'ROOM_CLOSED' }); } catch (_) {}
-                        }
-                    });
-                }
+					setLastHostCode(null);
+					hostConnections.forEach(c => {
+						if (c && c.open) {
+							try { c.send({ type: 'ROOM_CLOSED' }); } catch (_) {}
+						}
+					});
+				}
 
                 clearGuestReconnect();
+				guestHasConnectedOnce = false;
+                guestIsJoiningInitial = false;
                 roomMembers.clear();
 
                 if (guestConnection) {
@@ -6424,6 +6572,24 @@
                     else localStorage.removeItem(LAST_HOST_CODE_KEY);
                 } catch (_) {}
             }
+			
+			function broadcastRoomMembers() {
+				if (!isRoomHost || !peerInstance) return;
+				const members = [
+					{ peerId: peerInstance.id, profile: getMyIdentity() }
+				];
+				hostConnections.forEach(c => {
+					if (c && c.open && c.peer) {
+						members.push({ peerId: c.peer, profile: roomMembers.get(c.peer) || null });
+					}
+				});
+				const msg = { type: 'ROOM_MEMBERS', members };
+				hostConnections.forEach(c => {
+					if (c && c.open) {
+						try { c.send(msg); } catch (_) {}
+					}
+				});
+			}
 
             function createHostRoom(customCode = null) {
                 if (typeof Peer !== 'function') {
@@ -6451,12 +6617,13 @@
                         updateRoomUI();
                         showToast('Novo jogador entrou na sala!');
                         conn.send({ type: 'SYNC_STATE', payload: getSharedPayload() });
-                        renderRoomMembers();
-                        sendHelloToRoom();
+                        broadcastRoomMembers();
                     });
                     conn.on('data', (msg) => {
                         if (!msg || typeof msg !== 'object') return;
-                        if (msg.type === 'SYNC_STATE') {
+						if (msg.type === 'PING') {
+							try { conn.send({ type: 'PONG', ts: msg.ts }); } catch (_) {} return;
+						} else if (msg.type === 'SYNC_STATE') {
                             applyRemotePayload(msg.payload, msg.action);
                             hostConnections.forEach(other => {
                                 if (other !== conn && other.open) {
@@ -6464,8 +6631,9 @@
                                 }
                             });
                         } else if (msg.type === 'HELLO') {
-                            roomMembers.set(conn.peer, msg.profile || null);
+							roomMembers.set(conn.peer, msg.profile || null);
                             renderRoomMembers();
+							broadcastRoomMembers();
                         } else if (msg.type === 'ROOM_EVENT' && msg.text) {
                             showToast(msg.text);
                             hostConnections.forEach(other => {
@@ -6480,6 +6648,7 @@
                         roomMembers.delete(conn.peer);
                         renderRoomMembers();
                         updateRoomUI();
+						broadcastRoomMembers();
                         showToast('Um jogador saiu da sala');
                     });
                 });
@@ -6505,21 +6674,35 @@
                 guestConnection = peerInstance.connect(ROOM_PREFIX + code, { reliable: true });
 
                 guestConnection.on('open', () => {
-                    const wasReconnecting = guestReconnectAttempts > 0;
-                    clearGuestReconnect();
-                    sendHelloToRoom();
-                    renderRoomMembers();
-                    updateRoomUI();
-                    showToast(wasReconnecting ? `Reconectado à sala ${code}!` : `Conectado à sala ${code}!`);
-                });
+					const wasReconnecting = guestReconnectAttempts > 0;
+					guestHasConnectedOnce = true;
+					clearGuestReconnect();
+					sendHelloToRoom();
+					setTimeout(sendHelloToRoom, 350);
+					renderRoomMembers();
+					updateRoomUI();
+					showToast(wasReconnecting ? `Reconectado à sala ${code}!` : `Conectado à sala ${code}!`);
+					startGuestHeartbeat();
+				});
 
                 guestConnection.on('data', (msg) => {
                     if (!msg || typeof msg !== 'object') return;
-                    if (msg.type === 'SYNC_STATE') {
+					if (msg.type === 'PONG') { lastHostPongAt = Date.now(); return; 
+					} else if (msg.type === 'ROOM_MEMBERS' && Array.isArray(msg.members)) {
+						roomMembers.clear();
+						const myId = peerInstance ? peerInstance.id : null;
+						msg.members.forEach(m => {
+							if (!m || !m.peerId || m.peerId === myId) return;
+							roomMembers.set(m.peerId, m.profile || null);
+						});
+						renderRoomMembers();
+						return;
+					}else if (msg.type === 'SYNC_STATE') {
                         applyRemotePayload(msg.payload, msg.action);
                     } else if (msg.type === 'HELLO') {
-                        roomMembers.set(guestConnection.peer, msg.profile || null);
+						roomMembers.set(guestConnection.peer, msg.profile || null);
                         renderRoomMembers();
+						broadcastRoomMembers();
                     } else if (msg.type === 'ROOM_EVENT' && msg.text) {
                         showToast(msg.text);
                     } else if (msg.type === 'ROOM_CLOSED') {
@@ -6530,6 +6713,11 @@
 
                 guestConnection.on('close', () => {
                     if (currentRoomCode === code && !isRoomHost) {
+						if (!guestHasConnectedOnce) {
+                            showToast('Sala indisponível');
+                            leaveRoom(true);
+                            return;
+                        }
                         if (guestReconnectAttempts === 0) {
                             showToast('Conexão perdida — tentando reconectar...');
                         }
@@ -6539,6 +6727,11 @@
 
                 guestConnection.on('error', () => {
                     if (currentRoomCode === code && !isRoomHost) {
+						if (!guestHasConnectedOnce) {
+                            showToast('Falha ao conectar na sala');
+                            leaveRoom(true);
+                            return;
+                        }
                         scheduleGuestReconnect(code);
                     }
                 });
@@ -6557,16 +6750,32 @@
                 leaveRoom(true);
                 currentRoomCode = code;
                 isRoomHost = false;
+				guestHasConnectedOnce = false;
+                guestIsJoiningInitial = true;
                 saveSessionRoom();
                 updateRoomUI();
+				
+				guestJoinTimeoutTimer = setTimeout(() => {
+                    if (!guestIsJoiningInitial || guestHasConnectedOnce || currentRoomCode !== code) return;
+                    showToast('Sala não encontrada ou sem resposta');
+                    leaveRoom(true);
+                }, GUEST_JOIN_TIMEOUT_MS);
 
                 peerInstance = new Peer();
                 peerInstance.on('open', () => {
+					if (currentRoomCode !== code || isRoomHost) return;
                     connectToHost(code);
                 });
                 peerInstance.on('error', (err) => {
-                    // Quando o anfitrião dá F5, o PeerJS dispara 'peer-unavailable' por alguns segundos
-                    if (err && err.type === 'peer-unavailable' && currentRoomCode === code && !isRoomHost) {
+                    if (currentRoomCode !== code || isRoomHost) return;
+                    if (guestIsJoiningInitial && !guestHasConnectedOnce) {
+                        showToast(err && err.type === 'peer-unavailable'
+                            ? 'Sala não encontrada'
+                            : 'Não foi possível entrar na sala');
+                        leaveRoom(true);
+                        return;
+                    }
+                    if (err && err.type === 'peer-unavailable') {
                         scheduleGuestReconnect(code);
                     } else {
                         showToast('Sala não encontrada');
@@ -6604,7 +6813,8 @@
                 }
                 const chips = [];
                 const me = getMyIdentity();
-                chips.push(`<span class="room-player-chip">${renderArmyDotHtml(me && me.color)}${escapeHtml((me && me.nick) || 'Você')}</span>`);
+                const myLabel = (me && me.nick) || (me && me.color && ARMY_COLORS[me.color]) || 'Você';
+                chips.push(`<span class="room-player-chip">${renderArmyDotHtml(me && me.color)}${escapeHtml(myLabel)}</span>`);
                 roomMembers.forEach((info) => {
                     const name = (info && info.nick) || (info && info.color && ARMY_COLORS[info.color]) || 'Jogador';
                     chips.push(`<span class="room-player-chip">${renderArmyDotHtml(info && info.color)}${escapeHtml(name)}</span>`);
@@ -6686,26 +6896,53 @@
                 });
 
                 // 1. Verifica se abriu via link (#sala=XXXX ou ?sala=XXXX)
-                const hashMatch = window.location.hash.match(/sala=([A-Za-z0-9]+)/i);
-                const urlSala = (hashMatch && hashMatch[1]) || new URLSearchParams(window.location.search).get('sala');
+				const hashMatch = window.location.hash.match(/sala=([A-Za-z0-9]+)/i);
+				const urlSala = (hashMatch && hashMatch[1]) || new URLSearchParams(window.location.search).get('sala');
 
-                if (urlSala) {
-                    const inputCode = document.getElementById('input-room-code');
-                    if (inputCode) inputCode.value = urlSala.toUpperCase();
-                    setTimeout(() => joinGuestRoom(urlSala), 500);
-                } else {
-                    // 2. Se deu F5, restaura automaticamente como anfitrião ou convidado
-                    try {
-                        const savedRoom = JSON.parse(sessionStorage.getItem(SESSION_ROOM_KEY) || 'null');
-                        if (savedRoom && savedRoom.code) {
-                            setTimeout(() => {
-                                if (savedRoom.isHost) createHostRoom(savedRoom.code);
-                                else joinGuestRoom(savedRoom.code);
-                            }, 500);
-                        }
-                    } catch (_) {}
-                }
+				if (urlSala) {
+					const inputCode = document.getElementById('input-room-code');
+					if (inputCode) inputCode.value = urlSala.toUpperCase();
+					setTimeout(() => joinGuestRoom(urlSala), 500);
+				} else {
+					// 2. Se deu F5, restaura automaticamente como anfitrião ou convidado
+					let restored = false;
+					try {
+						const savedRoom = JSON.parse(sessionStorage.getItem(SESSION_ROOM_KEY) || 'null');
+						if (savedRoom && savedRoom.code) {
+							restored = true;
+							setTimeout(() => {
+								if (savedRoom.isHost) createHostRoom(savedRoom.code);
+								else joinGuestRoom(savedRoom.code);
+							}, 500);
+						}
+					} catch (_) {}
+
+					// 3. Se fechou a aba do anfitrião e voltou depois, reabre a sala dele automaticamente
+					if (!restored) {
+						const lastHostCode = getLastHostCode();
+						if (lastHostCode) {
+							setTimeout(() => {
+								if (!currentRoomCode) createHostRoom(lastHostCode);
+							}, 600);
+						}
+					}
+				}
             }
+			
+			function notifyHostClosing() {
+				if (!isRoomHost || !currentRoomCode) return;
+				hostConnections.forEach(c => {
+					if (c && c.open) {
+						try { c.send({ type: 'ROOM_CLOSED' }); } catch (_) {}
+					}
+				});
+			}
+
+			window.addEventListener('pagehide', () => {
+				if (isRoomHost) {
+					leaveRoom(true);
+				}
+			});
 			
 			// Inicialização
             renderDice();
