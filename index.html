@@ -5010,6 +5010,7 @@
                     if (color === 'red') state.atkActor = me;
                     else if (color === 'yellow') state.defActor = me;
                 }
+                lastSyncAction = 'roll_one';
                 saveState();
                 renderDice();
                 animateDie(color, index);
@@ -5130,6 +5131,7 @@
                 state.battleFxKind = null;
                 state.battleResult = computeBattleResult(state.red, state.yellow);
                 logAction('rollAll');
+                lastSyncAction = 'roll_all';
 				saveState();
                 renderDice();
 
@@ -6148,7 +6150,7 @@
                 };
             }
 
-            function applyRemotePayload(data) {
+            function applyRemotePayload(data, action = 'other') {
                 if (!data || typeof data !== 'object') return;
                 const prevFx = state.battleFxKind;
                 const prevRedArr = [...state.red];
@@ -6176,23 +6178,28 @@
                     renderTrades();
                     renderMatch();
 
-                    const changedSlots = [];
-                    for (let i = 0; i < 3; i++) {
-                        if (state.red[i] !== null && state.red[i] !== prevRedArr[i]) {
-                            changedSlots.push(['red', i]);
+                    if (action === 'roll_all') {
+                        playSound('rollAll');
+                        ['red', 'yellow'].forEach(c => {
+                            for (let i = 0; i < 3; i++) {
+                                if (state[c][i] !== null) animateDie(c, i);
+                            }
+                        });
+                    } else if (action === 'roll_one') {
+                        const changedSlots = [];
+                        for (let i = 0; i < 3; i++) {
+                            if (state.red[i] !== null && state.red[i] !== prevRedArr[i]) changedSlots.push(['red', i]);
+                            if (state.yellow[i] !== null && state.yellow[i] !== prevYellowArr[i]) changedSlots.push(['yellow', i]);
                         }
-                        if (state.yellow[i] !== null && state.yellow[i] !== prevYellowArr[i]) {
-                            changedSlots.push(['yellow', i]);
+                        if (changedSlots.length > 0) {
+                            playSound('die');
+                            changedSlots.forEach(([c, i]) => animateDie(c, i));
                         }
                     }
 
-                    if (changedSlots.length > 0) {
-                        playSound(changedSlots.length > 1 ? 'rollAll' : 'die');
-                        changedSlots.forEach(([c, i]) => animateDie(c, i));
-                    }
-
+                    const didAnimate = action === 'roll_all' || action === 'roll_one';
                     if (state.battleFxKind && state.battleFxKind !== prevFx) {
-                        triggerSpecialBattleEffect(state.battleFxKind, changedSlots.length > 0 ? 650 : 0, false);
+                        triggerSpecialBattleEffect(state.battleFxKind, didAnimate ? 650 : 0, false);
                     }
                 } finally {
                     isApplyingRemoteState = false;
@@ -6200,8 +6207,16 @@
             }
 
 
+            let lastSyncAction = 'other';
+            
             function broadcastRoomState() {
-                const msg = { type: 'SYNC_STATE', payload: getSharedPayload() };
+                const msg = {
+                    type: 'SYNC_STATE',
+                    action: lastSyncAction,
+                    payload: getSharedPayload()
+                };
+                lastSyncAction = 'other';
+
                 if (isRoomHost) {
                     hostConnections = hostConnections.filter(conn => conn && conn.open);
                     hostConnections.forEach(conn => {
@@ -6211,8 +6226,8 @@
                     try { guestConnection.send(msg); } catch (_) {}
                 }
             }
-            
-                        function notifyRoomEvent(actionText) {
+
+            function notifyRoomEvent(actionText) {
                 if (!currentRoomCode) return;
                 const me = getMyIdentity();
                 if (!me) return;
@@ -6442,7 +6457,7 @@
                     conn.on('data', (msg) => {
                         if (!msg || typeof msg !== 'object') return;
                         if (msg.type === 'SYNC_STATE') {
-                            applyRemotePayload(msg.payload);
+                            applyRemotePayload(msg.payload, msg.action);
                             hostConnections.forEach(other => {
                                 if (other !== conn && other.open) {
                                     try { other.send(msg); } catch (_) {}
@@ -6501,7 +6516,7 @@
                 guestConnection.on('data', (msg) => {
                     if (!msg || typeof msg !== 'object') return;
                     if (msg.type === 'SYNC_STATE') {
-                        applyRemotePayload(msg.payload);
+                        applyRemotePayload(msg.payload, msg.action);
                     } else if (msg.type === 'HELLO') {
                         roomMembers.set(guestConnection.peer, msg.profile || null);
                         renderRoomMembers();
